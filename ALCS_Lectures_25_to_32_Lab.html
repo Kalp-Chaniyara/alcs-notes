@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modal Logic Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@500;700&family=Literata:opsz,wght@7..72,600;7..72,700&family=Noto+Sans+Math&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study notebook: calm, exact, friendly
+   IDEA a squared-paper maths notebook where diagrams are inked in and truth is marked with a yellow highlighter
+   PICTURE live models you can edit: highlighter shows where a formula is true, red pencil marks where something fails
+   COLOUR white page, navy ink, highlighter yellow = true, red pencil = fails, blue ink = added or mapped
+   TYPE Literata headings, Atkinson Hyperlegible text, Caveat margin notes, Noto Sans Math for symbols
+   LAYOUT title and lecture links on top, playground beneath; each lecture a band, notes left and diagram right; one column on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1626);
+--paper:light-dark(#fbfcff,#141d31);
+--grid:light-dark(#e4ecf8,#1d2a44);
+--ink:light-dark(#1a2042,#e7ebf6);
+--soft:light-dark(#575e78,#a9b2cb);
+--line:light-dark(#c8d2e5,#34425f);
+--tint:light-dark(#f2f6fd,#18233b);
+--hl:light-dark(#ffe04a,#f1cf2f);
+--red:light-dark(#cc2727,#ff7676);
+--blue:light-dark(#2350c2,#8eadff);
+--gold:light-dark(#b7860b,#f1cf2f);
+--math:"Noto Sans Math","Cambria Math","STIX Two Math",serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,var(--math),sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,Georgia,var(--math),serif;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:6px}
+h3{font-size:22px;margin:0 0 8px}
+p{margin:0 0 12px}
+a{color:var(--blue)}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.band{padding-block:clamp(28px,4vw,56px);border-top:2px solid var(--ink)}
+.band.alt{background:var(--tint)}
+.lede{color:var(--soft);max-width:68ch;margin-bottom:22px}
+.m{font-family:var(--math);white-space:nowrap}
+/* top */
+header{padding-block:28px 18px}
+header .sub{color:var(--soft);max-width:70ch;margin-top:10px}
+.key{display:flex;flex-wrap:wrap;gap:14px 22px;margin-top:14px;font-size:15px}
+.key span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);display:inline-block}
+.sw.t{background:var(--hl)}
+.sw.f{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 30%,transparent)}
+.sw.a{border-color:var(--blue);border-style:dashed}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px;scrollbar-width:thin}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink);padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);font-size:15px;white-space:nowrap}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--ink);background:var(--tint)}
+/* concept layout */
+.concept{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px 34px;align-items:start;margin-top:34px}
+.concept.solo{grid-template-columns:minmax(0,1fr)}
+.concept>div{min-width:0}
+@media(max-width:900px){.concept{grid-template-columns:minmax(0,1fr)}}
+.def{background:var(--paper);border:1.5px solid var(--ink);border-radius:12px;padding:14px 16px 6px;margin:6px 0 14px;box-shadow:4px 4px 0 var(--line)}
+.def b.tag,.note b.tag{font:700 21px/1 Caveat,cursive;color:var(--blue);display:block;margin-bottom:4px}
+.note{font-size:16px;border-left:3px solid var(--hl);padding:4px 0 4px 14px;margin:0 0 14px;color:var(--ink)}
+.warn{border-left-color:var(--red)}
+ul.tight{margin:0 0 12px;padding-left:20px}
+ul.tight li{margin-bottom:4px}
+/* figures */
+.panel{background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.fig{position:relative;border-radius:10px;border:1px solid var(--line);background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.fig svg{display:block;width:100%;height:auto}
+.hint{font:600 19px/1.25 Caveat,cursive;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn,.chip{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+.chip{font-family:var(--math);border-color:var(--line);min-height:40px;padding:6px 11px}
+.btn:hover,.chip:hover{background:var(--tint)}
+.btn:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible,.node:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn.on,.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--bg)}
+.btn.primary:hover{opacity:.9}
+input[type=text],select{font:16px var(--math),"Atkinson Hyperlegible",sans-serif;min-height:44px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);width:100%}
+select{font-family:"Atkinson Hyperlegible",sans-serif;width:auto}
+input[type=range]{accent-color:var(--blue);width:100%;min-height:44px}
+label.lbl{font-size:15px;color:var(--soft);display:block;margin-bottom:4px}
+.out{font-size:16px;background:var(--tint);border-radius:10px;padding:10px 12px}
+.out .yes{color:var(--blue);font-weight:700}
+.out .no{color:var(--red);font-weight:700}
+.err{color:var(--red);font-size:15px;min-height:1.2em}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:15px}
+.checks li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:6px;align-items:start}
+.checks li::before{content:"✓";font-weight:700;color:var(--blue);text-align:center}
+.checks li.no::before{content:"✗";color:var(--red)}
+.checks li.na::before{content:"·";color:var(--soft)}
+.checks small{color:var(--soft);display:block}
+.cls{display:flex;flex-wrap:wrap;gap:6px}
+.cls span{font-size:14px;padding:4px 10px;border-radius:999px;border:1.5px solid var(--line);color:var(--soft)}
+.cls span.yes{border-color:var(--blue);color:var(--blue);font-weight:700}
+/* svg parts */
+svg text{font-family:"Atkinson Hyperlegible",var(--math),sans-serif;fill:var(--ink)}
+.edge{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}
+.edge.blue{stroke:var(--blue)}
+.edge.red{stroke:var(--red);stroke-dasharray:.04 .03}
+.edge.gold{stroke:var(--gold);stroke-width:3.6}
+.edge.map{stroke:var(--blue);stroke-width:1.8;stroke-dasharray:.025 .02;opacity:.85}
+.edge.ghost{opacity:.18}
+.mk-ink{fill:var(--ink)}.mk-blue{fill:var(--blue)}.mk-red{fill:var(--red)}.mk-gold{fill:var(--gold)}
+.elab{font:700 15px "Atkinson Hyperlegible",sans-serif;paint-order:stroke;stroke:var(--paper);stroke-width:5px}
+.node circle{fill:var(--paper);stroke:var(--ink);stroke-width:2.2;transition:fill .35s,stroke .35s}
+.node .nlab{font-size:15px;font-weight:700;text-anchor:middle}
+.node .ntag{font:14px var(--math),sans-serif;text-anchor:middle;fill:var(--soft)}
+.node.hl circle{fill:var(--hl)}
+.node.hl text{fill:#1a2042}
+.node.sel circle{stroke:var(--blue);stroke-width:4}
+.node.bad circle{stroke:var(--red);stroke-width:4}
+.node.dim{opacity:.22}
+.node.tok circle{stroke:var(--blue);stroke-width:5}
+.node.gold circle{stroke:var(--gold);stroke-width:4}
+.clickable .node{cursor:pointer}
+.badring{fill:none;stroke:var(--red);stroke-width:2;stroke-dasharray:4 4}
+.big{font-size:20px}
+.fig.ink:not(.done) .edge.inkable{stroke-dasharray:1;animation:ink 1s ease both}
+.edge.fresh{stroke-dasharray:1;animation:ink .6s ease both}
+@keyframes ink{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.pop{animation:pop .45s ease both}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+/* step lists */
+.steps{margin:0;padding-left:22px;display:grid;gap:6px;font-size:16px}
+.steps li{transition:opacity .3s}
+.steps li:not(.on){opacity:.38}
+.steps li.cur{background:var(--tint);border-radius:8px;padding:4px 8px;margin-left:-8px}
+.stepbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.stepbar .cnt{color:var(--soft);font-size:15px}
+/* tables */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-weight:700;background:var(--tint)}
+td.c,th.c{text-align:center}
+.tick{color:var(--blue);font-weight:700}
+.cross{color:var(--red);font-weight:700}
+tr.cur td{background:color-mix(in srgb,var(--hl) 35%,transparent)}
+/* subformula list */
+.subs{display:flex;flex-wrap:wrap;gap:6px}
+/* arity */
+.tuple{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-height:62px}
+.slot{min-width:64px;padding:10px 12px;border:2px solid var(--ink);border-radius:10px;text-align:center;font-family:var(--math);background:var(--paper)}
+.slot.here{background:var(--hl);color:#1a2042}
+.slot small{display:block;font:13px "Atkinson Hyperlegible",sans-serif;color:var(--soft)}
+.slot.here small{color:#3b3f55}
+/* ladder */
+.ladder{display:grid;gap:0}
+.lv{border:2px solid var(--ink);border-radius:14px;padding:10px 12px 12px;cursor:pointer;background:var(--paper);transition:background .25s}
+.lv .lv{margin-top:8px}
+.lv.on{background:color-mix(in srgb,var(--hl) 45%,var(--paper))}
+.lv.on .lv{background:var(--paper)}
+.lv b{font-family:var(--math)}
+.lv span{display:block;font-size:14px;color:var(--soft)}
+/* matrix */
+.zm td,.zm th{text-align:center;padding:2px}
+.zm label{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;cursor:pointer}
+.zm input{width:20px;height:20px;accent-color:var(--blue)}
+.defgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
+.morgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+.morL,.morR{display:flex;flex-direction:column;gap:10px}
+@media(max-width:960px){.morgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.defgrid{grid-template-columns:minmax(0,1fr)}}
+.bis{text-decoration:underline;text-underline-offset:3px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}body{font-size:16px}.panel{padding:10px}}
+@media(max-width:600px){.fig.wide{overflow-x:auto}.fig.wide svg{min-width:560px}}
+footer{padding-block:30px;color:var(--soft);font-size:15px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0}.stack td::before{content:attr(data-l);font-weight:700;color:var(--soft);flex:none;max-width:40%}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="wrap">
+  <h1>Modal logic, lectures 25 to 32</h1>
+  <p class="sub">Every definition from relational structures up to Hennessy–Milner, each with an example and a diagram you can change. Click things. The pictures recompute everything live, so what you see is always correct.</p>
+  <div class="key" aria-label="Colour key">
+    <span><i class="sw t"></i>yellow highlighter: the formula is true at this point</span>
+    <span><i class="sw f"></i>red pencil: this is where something fails</span>
+    <span><i class="sw a"></i>blue ink: arrows added, or a map between models</span>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Lectures">
+  <div class="wrap">
+    <a href="#play">Playground</a><a href="#l25">25 Structures</a><a href="#l26">26 Languages</a><a href="#l27">27 Models and truth</a><a href="#l28">28 Validity</a><a href="#l29">29 Equivalence</a><a href="#l30">30 Maps between models</a><a href="#l31">31 Bisimulation</a><a href="#l32">32 Hennessy–Milner</a><a href="#sheet">Cheat sheet</a>
+  </div>
+</nav>
+
+<!-- ============ PLAYGROUND ============ -->
+<section class="band" id="play" style="border-top:0">
+ <div class="wrap">
+  <h2>The playground: evaluate a formula on a model</h2>
+  <p class="lede">This is the machine behind every lecture. Points are worlds, arrows are the relation R, and the letters inside a point are the letters true there. Type a formula and step through it from the inside out: the highlighter shows where each piece is true.</p>
+  <div class="concept" style="margin-top:6px">
+   <div class="panel">
+     <div class="fig" id="pgFig"><svg id="pgSvg" viewBox="0 0 520 330" class="clickable" role="img" aria-label="Editable Kripke model"></svg></div>
+     <div class="row" role="group" aria-label="What a click does">
+       <button class="btn on" data-mode="arrow">Click draws arrows</button>
+       <button class="btn" data-mode="p">Click toggles p</button>
+       <button class="btn" data-mode="q">Click toggles q</button>
+     </div>
+     <div class="row">
+       <span class="hint" id="pgHint">Click a point, then another, to add or remove an arrow. Click one point twice for a loop.</span>
+     </div>
+     <div class="row">
+       <label class="lbl" for="pgN" style="margin:0">Points</label>
+       <select id="pgN"><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+       <label class="lbl" for="pgPreset" style="margin:0">Example</label>
+       <select id="pgPreset"></select>
+     </div>
+   </div>
+   <div class="panel">
+     <div>
+      <label class="lbl" for="pgF">Formula (type ◇ as &lt;&gt;, □ as [], ¬ as ~, → as -&gt;, ∧ as &amp;, ∨ as |, ⊤ as T, ⊥ as _|_)</label>
+      <input type="text" id="pgF" value="◇p" autocomplete="off" spellcheck="false">
+      <div class="err" id="pgErr"></div>
+      <div class="subs" id="pgChips"></div>
+     </div>
+     <div>
+      <label class="lbl">Built from the inside out. Click a piece to see where it is true.</label>
+      <div class="subs" id="pgSubs"></div>
+     </div>
+     <div class="row">
+      <button class="btn primary" id="pgPlay">Play the evaluation</button>
+      <label class="lbl" for="pgAt" style="margin:0">Explain at</label>
+      <select id="pgAt"></select>
+     </div>
+     <div class="out" id="pgOut"></div>
+     <div>
+      <label class="lbl">Validity (lecture 28): is it true at every point under every allowed valuation?</label>
+      <div class="row">
+        <select id="pgA" aria-label="Allowed valuations">
+          <option value="all">Every subset allowed (ordinary frame)</option>
+          <option value="gen">Only the smallest admissible family A (general frame)</option>
+        </select>
+        <button class="btn" id="pgValid">Check validity</button>
+      </div>
+     </div>
+     <div class="out" id="pgVOut">Press "Check validity" to search every allowed valuation for a counterexample.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ L25 ============ -->
+<section class="band alt" id="l25">
+ <div class="wrap">
+  <h2>Lecture 25: points, arrows and orders</h2>
+  <p class="lede">Modal logic is evaluated on pictures made of points and arrows. This lecture names those pictures and the shapes they can have.</p>
+
+  <div class="concept">
+   <div>
+    <h3>Relational structure</h3>
+    <div class="def"><b class="tag">Definition</b>
+     <p>A relational structure is <span class="m">𝔉 = (W, R₁, …, Rₙ)</span>: a set <span class="m">W</span> (the universe) and at least one relation <span class="m">Rᵢ ⊆ W × W</span>.</p>
+     <p><span class="m">Rxy</span> means <span class="m">(x, y) ∈ R</span>: an arrow from x to y. Elements of W are called points, states, worlds, nodes, times or situations. They are all the same idea: a dot.</p>
+    </div>
+    <div class="note"><b class="tag">Think of it as</b>a directed graph, possibly with several colours of arrow (one colour per relation). A Kripke frame <span class="m">(W, R)</span> is the case with one relation.</div>
+    <h3>Properties of a relation</h3>
+    <div class="scroll"><table class="stack">
+     <thead><tr><th>Property</th><th>Formula</th><th>In the picture</th></tr></thead>
+     <tbody>
+      <tr><td>Reflexive</td><td class="m">∀x Rxx</td><td>every point has a loop</td></tr>
+      <tr><td>Irreflexive</td><td class="m">∀x ¬Rxx</td><td>no loops at all</td></tr>
+      <tr><td>Symmetric</td><td class="m">Rxy → Ryx</td><td>every arrow has a return arrow</td></tr>
+      <tr><td>Antisymmetric</td><td class="m">Rxy ∧ Ryx → x = y</td><td>no two-way arrows between different points</td></tr>
+      <tr><td>Transitive</td><td class="m">Rxy ∧ Ryz → Rxz</td><td>every two-step path has a shortcut</td></tr>
+      <tr><td>Trichotomy</td><td class="m">Rxy ∨ x = y ∨ Ryx</td><td>any two points are comparable</td></tr>
+      <tr><td>Connected</td><td class="m">Rxy ∨ Ryx</td><td>same, for orders with loops</td></tr>
+     </tbody></table></div>
+    <h3 style="margin-top:16px">Orders</h3>
+    <div class="scroll"><table class="stack">
+     <thead><tr><th>Name</th><th>Conditions</th><th>Example</th></tr></thead>
+     <tbody>
+      <tr><td>Strict partial order</td><td>irreflexive + transitive</td><td class="m">x divides y, x ≠ y</td></tr>
+      <tr><td>Linear order</td><td>SPO + trichotomy</td><td class="m">&lt; on ℕ, ℤ, ℚ, ℝ</td></tr>
+      <tr><td>Partial order</td><td>reflexive + antisymmetric + transitive</td><td class="m">x divides y</td></tr>
+      <tr><td>Reflexive linear order</td><td>PO + connected</td><td class="m">≤ on numbers</td></tr>
+     </tbody></table></div>
+    <div class="note warn" style="margin-top:14px"><b class="tag">Trap</b>An SPO can never have a two-way arrow or a cycle. If Rxy and Ryx, transitivity gives Rxx, which irreflexivity forbids. So "x→y and y→x means x = y" is a rule of partial orders (≤), not of SPOs. Try the cycle example in the lab.</div>
+   </div>
+   <div class="panel" id="relLab">
+     <h3 style="margin:0">Relation lab</h3>
+     <div class="fig"><svg viewBox="0 0 420 300" class="clickable" id="relSvg" role="img" aria-label="Editable relation"></svg></div>
+     <span class="hint">Click a point, then another, to add or remove an arrow. Twice on one point makes a loop.</span>
+     <div class="row"><label class="lbl" for="relPreset" style="margin:0">Example</label><select id="relPreset"></select></div>
+     <div class="row">
+       <button class="btn" id="relPlus">Add R⁺ (shortcuts), one by one</button>
+       <button class="btn" id="relStar">Add loops: R*</button>
+       <button class="btn" id="relReset">Reset</button>
+     </div>
+     <div class="out" id="relMsg" aria-live="polite">Pick an example or draw your own.</div>
+     <ul class="checks" id="relChecks"></ul>
+     <div class="cls" id="relCls"></div>
+   </div>
+  </div>
+
+  <div class="concept">
+   <div>
+    <h3>Transitive closure R⁺ and R*</h3>
+    <div class="def"><b class="tag">Definition</b>
+     <p><span class="m">R⁺</span> is the smallest transitive relation containing R: <span class="m">R⁺ = ⋂{R′ | R ⊆ R′, R′ transitive}</span>. <span class="m">R*</span> is the smallest reflexive and transitive one.</p>
+     <p><span class="m">R⁺uv</span> iff there is a path <span class="m">u = w₀ → w₁ → … → wₙ = v</span> with <span class="m">n &gt; 0</span>. So R⁺ is "reachable in 1 or more steps" and R* is "reachable in 0 or more steps".</p>
+    </div>
+    <div class="note"><b class="tag">Why the intersection works</b>W × W is transitive and contains R, so the family is not empty. Every member contains R, so the intersection does. If (x,y) and (y,z) are in every member, each member (being transitive) has (x,z). Any transitive Q ⊇ R is one of the members, so the intersection sits inside Q: it is the smallest.</div>
+    <div class="note"><b class="tag">Watch it in the lab</b>Choose "chain 1 → 2 → 3 → 4" and press "Add R⁺". The blue shortcuts appear round by round: first the two-step ones, then the three-step one. R⁺ can contain a loop when R has a cycle: that is how "R⁺tt" means "t lies on a cycle".</div>
+    <h3>Trees</h3>
+    <div class="def"><b class="tag">Definition</b>
+     <p>A tree <span class="m">(T, S)</span>, where <span class="m">Sxy</span> means "y is a child of x", satisfies:</p>
+     <ul class="tight"><li>(i) a unique root r with <span class="m">S*rt</span> for every t;</li><li>(ii) every <span class="m">t ≠ r</span> has exactly one parent;</li><li>(iii) no cycles: <span class="m">¬S⁺tt</span> for every t.</li></ul>
+    </div>
+    <div class="note"><b class="tag">Try</b>"a tree", then "a diamond" (fails ii: two parents), then "root with a loop" (passes i and ii, fails iii: the root lies on a cycle of length 1). The lab checks all three.</div>
+   </div>
+   <div>
+    <h3>Labelled transition systems</h3>
+    <div class="def"><b class="tag">Definition</b>
+     <p>An LTS is <span class="m">(W, {Rₐ | a ∈ A})</span>: states W, labels A (programs), one relation per label. <span class="m">(u, v) ∈ Rₐ</span> means "running a in state u can end in state v".</p>
+     <p><b>Deterministic:</b> from every state, each label has at most one arrow. <b>Nondeterministic:</b> some state has two arrows with the same label.</p>
+    </div>
+    <div class="panel">
+     <div class="fig"><svg viewBox="0 0 520 280" id="ltsSvg" class="clickable" role="img" aria-label="Labelled transition system"></svg></div>
+     <div class="row"><button class="btn" id="ltsToggle">Add an a-arrow from w4 to w2</button></div>
+     <div class="out" id="ltsOut"></div>
+     <span class="hint">Click a state to see where each program can take you from there.</span>
+    </div>
+   </div>
+  </div>
+
+  <div class="concept">
+   <div>
+    <h3>The basic modal language</h3>
+    <div class="def"><b class="tag">Definition</b>
+     <p class="m" style="white-space:normal">φ ::= p | ⊥ | ¬φ | φ ∨ ψ | ◇φ</p>
+     <p>Everything else is shorthand: <span class="m">⊤ = ¬⊥</span>, <span class="m">φ ∧ ψ = ¬(¬φ ∨ ¬ψ)</span>, <span class="m">φ → ψ = ¬φ ∨ ψ</span>, and the dual <span class="m">□φ = ¬◇¬φ</span>.</p>
+     <p><span class="m">w ⊨ ◇φ</span> iff <b>some</b> successor of w satisfies φ. <span class="m">w ⊨ □φ</span> iff <b>every</b> successor does. A dead end makes every □φ true and every ◇φ false.</p>
+    </div>
+    <div class="note"><b class="tag">Why ◇φ ≡ ¬□¬φ</b>□¬φ = ¬◇¬¬φ by definition. Negate both sides and drop the double negations: ¬□¬φ ≡ ◇φ.</div>
+   </div>
+   <div>
+    <h3>Readings of □ and ◇</h3>
+    <div class="scroll"><table class="stack">
+     <thead><tr><th>Formula</th><th>Reading</th><th>True on frames that are</th><th></th></tr></thead>
+     <tbody id="axTable"></tbody>
+    </table></div>
+    <p style="margin-top:12px">Epistemic reading: <span class="m">Kφ → φ</span>, "what you know is true". Fine for knowledge, wrong for belief. Provability reading: <span class="m">□φ</span> = "φ is provable".</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ L26 ============ -->
+<section class="band" id="l26">
+ <div class="wrap">
+  <h2>Lecture 26: many modal languages</h2>
+  <p class="lede">Instead of one diamond, a language can have many operators, each taking a fixed number of formulas. The "menu" of operators is the similarity type.</p>
+
+  <div class="concept">
+   <div>
+    <h3>Similarity type τ = (O, ρ)</h3>
+    <div class="def"><b class="tag">Definition</b>
+     <p><span class="m">O</span> is a nonempty set of modal operators Δ. <span class="m">ρ: O → ℕ</span> gives each operator its arity: the number of formulas it takes. Unary operators are diamonds, their duals are boxes.</p>
+     <p class="m" style="white-space:normal">φ ::= p | ⊥ | ¬φ | φ₁ ∨ φ₂ | Δ(φ₁, …, φ<sub>ρ(Δ)</sub>)</p>
+     <p>Dual: <span class="m">∇(φ₁,…,φₙ) := ¬Δ(¬φ₁,…,¬φₙ)</span>. For n = 1 this is exactly <span class="m">□ = ¬◇¬</span>.</p>
+    </div>
+    <div class="note"><b class="tag">Like a calculator</b>O is the list of buttons, ρ says how many inputs each button needs. ¬ and ∨ are not in O: every language gets them for free. A modal operator is one that looks at other points along the relation.</div>
+    <div class="scroll"><table class="stack">
+     <thead><tr><th>Language</th><th>Operators</th><th>Arities</th></tr></thead>
+     <tbody>
+      <tr><td>Basic modal τ₀</td><td class="m">◇</td><td>1</td></tr>
+      <tr><td>Basic temporal</td><td class="m">F, P</td><td>1, 1</td></tr>
+      <tr><td>PDL</td><td class="m">⟨π⟩ for every program π</td><td>all 1 (infinitely many)</td></tr>
+      <tr><td>Arrow logic</td><td class="m">∘, ⊗, 1′</td><td>2, 1, 0</td></tr>
+     </tbody></table></div>
+   </div>
+   <div class="panel">
+     <h3 style="margin:0">Is it a formula?</h3>
+     <p style="margin:0">A made-up type: <span class="m">◇</span> takes 1, <span class="m">⊕</span> takes 2, <span class="m">c</span> takes 0. Click a string to check it.</p>
+     <div class="subs" id="wfChips"></div>
+     <div class="out" id="wfOut">Each operator must get exactly as many inputs as its arity.</div>
+     <h3 style="margin:10px 0 0">Arrow logic: composition, converse, identity</h3>
+     <div class="fig"><svg viewBox="0 0 520 200" id="arrSvg" role="img" aria-label="Arrow logic operations"></svg></div>
+     <div class="row">
+      <button class="btn on" data-arr="comp">φ ∘ ψ: split the arrow</button>
+      <button class="btn" data-arr="conv">⊗φ: reverse it</button>
+      <button class="btn" data-arr="id">1′: identity arrow</button>
+     </div>
+     <div class="out" id="arrOut"></div>
+   </div>
+  </div>
+
+  <div class="concept">
+   <div>
+    <h3>Basic temporal logic</h3>
+    <div class="def"><b class="tag">Definition</b>
+     <p><span class="m">Fφ</span>: at some future time. <span class="m">Pφ</span>: at some past time. <span class="m">Gφ = ¬F¬φ</span>: at every future time. <span class="m">Hφ = ¬P¬φ</span>: at every past time.</p>
+     <p>F follows the time order forward, P follows the same order backward.</p>
+    </div>
+    <ul class="tight">
+     <li><span class="m">Pφ → GPφ</span>: what has happened will always have happened. Needs transitivity.</li>
+     <li><span class="m">Fφ → FFφ</span>: needs density, a point between any two (lecture 28 lab).</li>
+     <li><span class="m">GFp → FGp</span> (McKinsey): if p keeps returning forever, it eventually stays. Fails on ℕ with p at the evens (lecture 29 lab).</li>
+    </ul>
+   </div>
+   <div class="panel">
+     <div class="fig wide"><svg viewBox="0 0 620 170" id="tmSvg" class="clickable" role="img" aria-label="Timeline"></svg></div>
+     <span class="hint">Click a time to toggle p. Drag the slider to stand at time t. Time here is just 0 to 11.</span>
+     <div><label class="lbl" for="tmT">Stand at t = <b id="tmTv">4</b></label><input type="range" id="tmT" min="0" max="11" value="4"></div>
+     <div class="row">
+      <button class="chip" data-tm="F">F p</button><button class="chip" data-tm="P">P p</button><button class="chip" data-tm="G">G p</button><button class="chip" data-tm="H">H p</button>
+      <button class="btn" id="tmPre">Example: p only at 1, stand at 0</button>
+     </div>
+     <div class="out" id="tmOut"></div>
+   </div>
+  </div>
+
+  <div class="concept">
+   <div>
+    <h3>Propositional dynamic logic (PDL)</h3>
+    <div class="def"><b class="tag">Definition</b>
+     <p>One diamond <span class="m">⟨π⟩</span> per program π. <span class="m">⟨π⟩φ</span>: some run of π ends in a φ-state. <span class="m">[π]φ</span>: every run does.</p>
+     <p>Programs are built from basic ones a, b, c with <b>choice</b> <span class="m">π₁ ∪ π₂</span>, <b>composition</b> <span class="m">π₁ ; π₂</span> and <b>iteration</b> <span class="m">π*</span> (0 or more times). That is regular PDL. Extensions add <b>intersection</b> <span class="m">π₁ ∩ π₂</span> and <b>tests</b> <span class="m">φ?</span>.</p>
+    </div>
+    <ul class="tight">
+     <li><span class="m">⟨π*⟩φ ↔ φ ∨ ⟨π ; π*⟩φ</span>: zero runs, or one run then more.</li>
+     <li><span class="m">⟨φ?⟩ψ ↔ φ ∧ ψ</span>: a test only loops where φ holds.</li>
+     <li><span class="m">(p? ; a) ∪ (¬p? ; b)</span> is "if p then a else b".</li>
+     <li><span class="m">⟨π₁ ∩ π₂⟩φ</span> needs the same end state for both. <span class="m">⟨π₁⟩φ ∧ ⟨π₂⟩φ</span> allows different ones.</li>
+    </ul>
+    <div class="note"><b class="tag">Coin toss</b><span class="m">⟨toss⟩heads</span> is true (some run gives heads). <span class="m">[toss]heads</span> is false: not every run gives heads. That is not "every run gives tails".</div>
+   </div>
+   <div class="panel">
+     <h3 style="margin:0">Program runner</h3>
+     <div class="fig"><svg viewBox="0 0 520 280" id="pdlSvg" class="clickable" role="img" aria-label="Program runner"></svg></div>
+     <span class="hint">Click a state to toggle p. The ring marks where the program starts.</span>
+     <div class="row">
+      <label class="lbl" for="pdlStart" style="margin:0">Start at</label><select id="pdlStart"></select>
+      <button class="btn" id="pdlToggle">Add an a-arrow from w4 to w2</button>
+     </div>
+     <div><label class="lbl" for="pdlP">Program (use ; for then, ∪ or + for or, * for repeat, ∩ for both, p? or ~p? for tests)</label><input type="text" id="pdlP" value="a ; b" autocomplete="off" spellcheck="false"><div class="err" id="pdlErr"></div></div>
+     <div class="subs" id="pdlChips"></div>
+     <div class="out" id="pdlOut"></div>
+   </div>
+  </div>
+
+  <div class="concept">
+   <div>
+    <h3>Substitution</h3>
+    <div class="def"><b class="tag">Definition</b>
+     <p>A substitution is a map <span class="m">σ: Φ → Form(τ, Φ)</span>: input a letter, output a formula. It extends to all formulas by walking down the formula and replacing only the letters:</p>
+     <p class="m" style="white-space:normal">⊥<sup>σ</sup> = ⊥, p<sup>σ</sup> = σ(p), (¬ψ)<sup>σ</sup> = ¬ψ<sup>σ</sup>, (ψ ∨ θ)<sup>σ</sup> = ψ<sup>σ</sup> ∨ θ<sup>σ</sup>, Δ(ψ₁,…)<sup>σ</sup> = Δ(ψ₁<sup>σ</sup>,…)</p>
+     <p>χ is a substitution instance of ψ if some σ gives <span class="m">ψ<sup>σ</sup> = χ</span>. Replacement is simultaneous and happens once.</p>
+    </div>
+    <div class="note"><b class="tag">Why it matters</b>Validity depends on shape, not on letter names. So a logic is closed under substitution: if □p → p is in it, so is □◇q → ◇q.</div>
+   </div>
+   <div class="panel">
+     <h3 style="margin:0">Substitution machine</h3>
+     <div class="two">
+      <div><label class="lbl" for="sbPsi">Formula ψ</label><input type="text" id="sbPsi" value="p & q & r"></div>
+      <div><label class="lbl" for="sbP">σ(p)</label><input type="text" id="sbP" value="p & []q"></div>
+      <div><label class="lbl" for="sbQ">σ(q)</label><input type="text" id="sbQ" value="<><>q | r"></div>
+      <div><label class="lbl" for="sbR">σ(r)</label><input type="text" id="sbR" value="r"></div>
+     </div>
+     <div class="out big m" id="sbOut" style="white-space:normal"></div>
+     <h3 style="margin:8px 0 0">Is χ an instance of ψ?</h3>
+     <div class="two">
+      <div><label class="lbl" for="inPsi">ψ</label><input type="text" id="inPsi" value="p -> p"></div>
+      <div><label class="lbl" for="inChi">χ</label><input type="text" id="inChi" value="p -> q"></div>
+     </div>
+     <div class="out" id="inOut"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ L27 ============ -->
+<section class="band alt" id="l27">
+ <div class="wrap">
+  <h2>Lecture 27: frames, models and truth</h2>
+  <p class="lede">Lecture 26 said which formulas exist. This lecture says where they are true.</p>
+  <div class="concept">
+   <div>
+    <h3>τ-frames: one relation per operator, with n + 1 slots</h3>
+    <div class="def"><b class="tag">Definition</b>
+     <p>A τ-frame is a nonempty set W plus, for every n-ary operator Δ, an <b>(n+1)-ary</b> relation <span class="m">R<sub>Δ</sub></span> on W. The extra slot is for the point where you stand.</p>
+     <p>A τ-model is <span class="m">(𝔉, V)</span> with a valuation <span class="m">V: Φ → 2<sup>W</sup></span>: each letter gets the set of points where it is true. <span class="m">2<sup>W</sup></span> is the set of all subsets of W.</p>
+    </div>
+    <div class="note"><b class="tag">Why separate relations</b>If ⟨a⟩ and ⟨b⟩ shared one relation they would always agree, so "run a" and "run b" would mean the same thing. Different arities also need different tuple sizes.</div>
+    <div class="def"><b class="tag">Truth</b>
+     <ul class="tight">
+      <li><span class="m">w ⊨ p</span> iff <span class="m">w ∈ V(p)</span>; ⊥ never; ¬ and ∨ as usual, at w itself.</li>
+      <li><span class="m">w ⊨ Δ(φ₁,…,φₙ)</span> iff for <b>some</b> <span class="m">v₁…vₙ</span> with <span class="m">R<sub>Δ</sub> w v₁…vₙ</span>, each <span class="m">vᵢ ⊨ φᵢ</span>.</li>
+      <li><span class="m">w ⊨ ∇(φ₁,…,φₙ)</span> iff for <b>every</b> such tuple, <b>some</b> <span class="m">vᵢ ⊨ φᵢ</span>. (The board writes "each i"; "some i" is what the definition of ∇ gives.)</li>
+      <li>Nullary Δ: <span class="m">w ⊨ Δ</span> iff <span class="m">w ∈ R<sub>Δ</sub></span>.</li>
+      <li><span class="m">M ⊨ φ</span> (globally true): true at every point of M.</li>
+     </ul>
+    </div>
+   </div>
+   <div class="panel">
+     <h3 style="margin:0">The n + 1 rule</h3>
+     <div class="row" role="group" aria-label="Arity">
+      <button class="btn" data-ar="0">arity 0</button><button class="btn on" data-ar="1">arity 1</button><button class="btn" data-ar="2">arity 2</button><button class="btn" data-ar="3">arity 3</button>
+     </div>
+     <div class="out m big" id="arShape" style="white-space:normal"></div>
+     <div class="tuple" id="arTuple" aria-live="polite"></div>
+     <div class="out" id="arClause"></div>
+     <h3 style="margin:10px 0 0">Why ∇ says "some i": the derivation</h3>
+     <ol class="steps" id="nbSteps">
+      <li><span class="m">w ⊨ ∇(φ₁,…,φₙ)</span></li>
+      <li>iff <span class="m">w ⊨ ¬Δ(¬φ₁,…,¬φₙ)</span> (definition of ∇)</li>
+      <li>iff not: some tuple has every <span class="m">vᵢ ⊨ ¬φᵢ</span> (Δ clause)</li>
+      <li>iff every tuple fails "every <span class="m">vᵢ ⊨ ¬φᵢ</span>" (not some = every … not)</li>
+      <li>iff every tuple has some <span class="m">vᵢ ⊭ ¬φᵢ</span> (not every = some … not)</li>
+      <li>iff every tuple has some <span class="m">vᵢ ⊨ φᵢ</span>. Done.</li>
+     </ol>
+     <div class="stepbar" id="nbBar"><button class="btn prev">Back</button><button class="btn primary next">Next step</button><span class="cnt"></span></div>
+   </div>
+  </div>
+
+  <div class="concept">
+   <div>
+    <h3>Example: a binary and a ternary operator</h3>
+    <p>Δ is binary, so it gets a ternary relation <span class="m">R<sub>Δ</sub> = {(u, v, w)}</span>. ○ is ternary, so it gets a 4-ary relation <span class="m">S = {(u, v, w, s)}</span>. Valuation: p₀ at v, p₁ at w, p₂ at s. Formula <span class="m">Δ(p₀, p₁) → ○(p₀, p₁, p₂)</span>.</p>
+    <div class="fig"><svg viewBox="0 0 420 230" id="ex2Svg" role="img" aria-label="Ternary and 4-ary relation example"></svg></div>
+    <ul class="tight" style="margin-top:10px">
+     <li>At u: the only triple is (u, v, w): <span class="m">v ⊨ p₀</span>, <span class="m">w ⊨ p₁</span>, so <span class="m">Δ(p₀,p₁)</span> is true. The quadruple (u, v, w, s) makes ○(p₀,p₁,p₂) true. True → true.</li>
+     <li>At v, w, s: no triple starts there, so <span class="m">Δ(p₀,p₁)</span> is false and the implication is true.</li>
+     <li>So the formula is globally true: <span class="m">M ⊨ φ</span>.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Bidirectional and regular frames</h3>
+    <div class="def"><b class="tag">Bidirectional frame</b><p>For F and P we only allow <span class="m">(T, R, R˘)</span>, where the past relation is the converse of the future one: <span class="m">R˘ts</span> iff <span class="m">Rst</span>. Then <span class="m">t ⊨ Pφ</span> iff <span class="m">∃s (Rst ∧ s ⊨ φ)</span>.</p></div>
+    <div class="panel" style="margin-bottom:14px">
+     <div class="fig"><svg viewBox="0 0 420 150" id="biSvg" role="img" aria-label="Bidirectional frame"></svg></div>
+     <div class="row"><button class="btn" id="biToggle">Break it: make the past relation empty</button></div>
+     <div class="out" id="biOut"></div>
+    </div>
+    <div class="def"><b class="tag">Regular frame (PDL)</b><p>Basic programs get any relations. Complex ones must match their meaning: <span class="m">R<sub>π₁∪π₂</sub> = R<sub>π₁</sub> ∪ R<sub>π₂</sub></span>, <span class="m">R<sub>π₁;π₂</sub> = R<sub>π₁</sub> ∘ R<sub>π₂</sub></span> (a step, then a step), <span class="m">R<sub>π*</sub> = (R<sub>π</sub>)*</span>. The program runner in lecture 26 computes exactly these.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ L28 ============ -->
+<section class="band" id="l28">
+ <div class="wrap">
+  <h2>Lecture 28: validity and general frames</h2>
+  <p class="lede">Truth in a model fixes one valuation. Validity asks for truth under every valuation. General frames sit in between: only some valuations are allowed.</p>
+  <div class="concept">
+   <div>
+    <h3>The validity ladder</h3>
+    <p>Each step up adds one more "for all". Click a level.</p>
+    <div class="ladder" id="ladder"></div>
+    <div class="out" id="ladOut" style="margin-top:10px"></div>
+    <div class="note" style="margin-top:14px"><b class="tag">How to prove or disprove</b>To prove validity on 𝔉: take an arbitrary point and an arbitrary valuation, and show the formula holds. To disprove it: one point plus one valuation where it fails is enough.</div>
+    <p><b>The logic of a class</b> <span class="m">Λ<sub>F</sub></span> is the set of all formulas valid on every frame in F.</p>
+   </div>
+   <div class="panel">
+     <h3 style="margin:0">⟨a⟩p → ⟨b⟩p is valid exactly when R<sub>a</sub> ⊆ R<sub>b</sub></h3>
+     <div class="fig"><svg viewBox="0 0 420 210" id="abSvg" role="img" aria-label="Two relations a and b"></svg></div>
+     <div class="row">
+      <label class="btn"><input type="checkbox" id="abA1" checked> a-arrow w → u</label>
+      <label class="btn"><input type="checkbox" id="abB1" checked> b-arrow w → u</label>
+      <label class="btn"><input type="checkbox" id="abB2" checked> b-loop at u</label>
+      <label class="btn"><input type="checkbox" id="abA2"> a-loop at u</label>
+     </div>
+     <div class="out" id="abOut"></div>
+     <ol class="steps" id="abSteps">
+      <li>(If R<sub>a</sub> ⊆ R<sub>b</sub>) assume <span class="m">w ⊨ ⟨a⟩p</span>: some u has <span class="m">R<sub>a</sub>wu</span> and <span class="m">u ⊨ p</span>.</li>
+      <li><span class="m">R<sub>a</sub> ⊆ R<sub>b</sub></span>, so <span class="m">R<sub>b</sub>wu</span> as well, hence <span class="m">w ⊨ ⟨b⟩p</span>.</li>
+      <li>(Converse) if some a-arrow w → u is not a b-arrow, choose <span class="m">V(p) = {u}</span>: p true only at u.</li>
+      <li>Then <span class="m">w ⊨ ⟨a⟩p</span> (via u) but <span class="m">w ⊭ ⟨b⟩p</span> (the only p-point is not a b-successor). Counterexample.</li>
+     </ol>
+     <div class="stepbar" id="abBar"><button class="btn prev">Back</button><button class="btn primary next">Next step</button><span class="cnt"></span></div>
+   </div>
+  </div>
+
+  <div class="concept">
+   <div>
+    <h3>Fp → FFp needs a point in between</h3>
+    <p>On <span class="m">(ℚ, &lt;)</span>: if <span class="m">t ⊨ Fp</span> via <span class="m">t′</span>, the midpoint <span class="m">s = (t + t′)/2</span> is rational with <span class="m">t &lt; s &lt; t′</span>, so <span class="m">s ⊨ Fp</span> and <span class="m">t ⊨ FFp</span>. On a frame where 0 jumps straight to 1 (like ℕ) with p only at 1, <span class="m">Fp</span> holds at 0 but <span class="m">FFp</span> does not.</p>
+    <p>In general: <span class="m">(T, R) ⊨ Fp → FFp</span> iff R is dense, <span class="m">Rxy → ∃z (Rxz ∧ Rzy)</span>.</p>
+    <h3 style="margin-top:18px">PDL composition</h3>
+    <p><span class="m">⟨π₁ ; π₂⟩p ↔ ⟨π₁⟩⟨π₂⟩p</span> is valid on frames with <span class="m">R<sub>π₁;π₂</sub> = R<sub>π₁</sub> ∘ R<sub>π₂</sub></span>. On a frame where <span class="m">R<sub>a;b</sub></span> is empty but a then b reaches a p-point, the left side is false and the right side true.</p>
+   </div>
+   <div class="panel">
+     <div class="row"><button class="btn on" data-den="Q">Time is ℚ</button><button class="btn" data-den="N">Time is ℕ</button></div>
+     <div class="fig wide"><svg viewBox="0 0 600 150" id="denSvg" role="img" aria-label="Density"></svg></div>
+     <div class="row"><button class="btn primary" id="denGo">Find a point in between</button><button class="btn" id="denReset">Reset</button></div>
+     <div class="out" id="denOut"></div>
+   </div>
+  </div>
+
+  <div class="concept">
+   <div>
+    <h3>General frames</h3>
+    <div class="def"><b class="tag">Definition</b>
+     <p><span class="m">m<sub>R</sub>(X) = {w | Rwx for some x ∈ X}</span>: the points that can see a point of X. It is the diamond working on sets: <span class="m">⟦◇φ⟧ = m<sub>R</sub>(⟦φ⟧)</span>. For an n-ary Δ, <span class="m">m<sub>R</sub>(X₁,…,Xₙ) = {w | R w w₁…wₙ, wᵢ ∈ Xᵢ}</span>.</p>
+     <p>A general frame <span class="m">(𝔉, A)</span> is a frame with a nonempty family A of admissible sets, closed under union, complement <span class="m">W \ X</span> and every <span class="m">m<sub>R</sub></span>. A valuation is admissible if every <span class="m">V(p) ∈ A</span>.</p>
+     <p><span class="m">(𝔉, A) ⊨ φ</span>: true everywhere under every admissible valuation. <span class="m">⊨<sub>g</sub> φ</span>: valid on all general frames.</p>
+    </div>
+   </div>
+   <div>
+    <div class="note"><b class="tag">Why those three closure rules</b>They match the formula rules one to one: ¬ is complement, ∨ is union, ◇ is m<sub>R</sub>. So if every letter starts in A, every formula's truth set stays in A.</div>
+    <div class="note"><b class="tag">∅ and W are always in A</b>Pick X ∈ A. Then W \ X ∈ A, so X ∪ (W \ X) = W ∈ A, and W \ W = ∅ ∈ A.</div>
+    <div class="note"><b class="tag">Ordinary frame = A is everything</b>Take A = 2<sup>W</sup>: every valuation is allowed. Fewer allowed valuations means fewer counterexamples, so more formulas are valid. 𝔉 ⊨ φ always gives (𝔉, A) ⊨ φ, never the other way round.</div>
+    <button class="btn primary" id="toGen">Try it: load the two-point example in the playground</button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ L29 ============ -->
+<section class="band alt" id="l29">
+ <div class="wrap">
+  <h2>Lecture 29: McKinsey, equivalence, unions, generated submodels</h2>
+  <div class="concept">
+   <div>
+    <h3>McKinsey on ℕ: frame vs general frame</h3>
+    <p>Frame <span class="m">(ℕ, &lt;)</span>. Formula <span class="m">□◇p → ◇□p</span>: "if p keeps coming back forever, then from some point on p holds forever".</p>
+    <div class="def"><b class="tag">The general frame</b><p><span class="m">A</span> = all finite and all cofinite subsets of ℕ. Cofinite means only finitely many numbers are missing, so from some K on everything is in. A is closed: unions, complements and <span class="m">m<sub>&lt;</sub></span> (empty gives ∅, finite gives {0,…,max−1}, cofinite gives ℕ).</p></div>
+    <ol class="tight">
+     <li>If <span class="m">n ⊨ □◇p</span>, then V(p) has elements beyond every point, so it is infinite.</li>
+     <li>Admissible and infinite means cofinite, so there is K with every l ≥ K in V(p).</li>
+     <li>Take <span class="m">m = max(n+1, K)</span>: <span class="m">m ⊨ □p</span>, so <span class="m">n ⊨ ◇□p</span>.</li>
+    </ol>
+    <div class="note warn"><b class="tag">Board slip</b>"2 ⊨ ◇p, so p at 3" is wrong: ◇p only gives p somewhere later. Evens break it. The real proof needs A.</div>
+   </div>
+   <div class="panel">
+     <div class="row"><label class="lbl" for="mkRule" style="margin:0">V(p) =</label>
+      <select id="mkRule"><option value="even">the even numbers</option><option value="from">every n ≥ K</option><option value="fin">the finite set {3, 7, 8}</option><option value="none">nowhere</option></select></div>
+     <div id="mkKBox"><label class="lbl" for="mkK">K = <b id="mkKv">6</b></label><input type="range" id="mkK" min="0" max="20" value="6"></div>
+     <div class="fig wide"><svg viewBox="0 0 640 120" id="mkSvg" role="img" aria-label="Valuation on the natural numbers"></svg></div>
+     <ul class="checks" id="mkChecks"></ul>
+     <div class="out" id="mkOut"></div>
+   </div>
+  </div>
+
+  <div class="concept">
+   <div>
+    <h3>Theories and modal equivalence</h3>
+    <div class="def"><b class="tag">Definition</b>
+     <p>The τ-theory of w is <span class="m">{φ | M, w ⊨ φ}</span>. Points are modally equivalent, <span class="m">w ↭ w′</span> (a squiggly double arrow; bisimilar, next lectures, is <span class="m bis">↔</span> with a line under it), if they have the same theory: no formula tells them apart. Models are equivalent if they have the same globally true formulas.</p>
+    </div>
+    <div class="note"><b class="tag">Lesson</b>Modal formulas cannot count successors. w has one p-successor, w′ has two, and no formula separates them. Switch v₂ to ¬p and suddenly □p does.</div>
+   </div>
+   <div class="panel">
+     <div class="fig"><svg viewBox="0 0 520 210" id="eqSvg" role="img" aria-label="Two models to compare"></svg></div>
+     <div class="row"><button class="btn" id="eqToggle">Make p false at v₂</button></div>
+     <label class="lbl" for="eqF">Try to separate w and w′ with a formula</label>
+     <input type="text" id="eqF" value="◇p" autocomplete="off" spellcheck="false">
+     <div class="subs" id="eqChips"></div>
+     <div class="out" id="eqOut"></div>
+   </div>
+  </div>
+
+  <div class="concept">
+   <div>
+    <h3>Disjoint union</h3>
+    <div class="def"><b class="tag">Definition</b><p>For models with disjoint domains, <span class="m">⊎Mᵢ = (⋃Wᵢ, ⋃Rᵢ, ⋃Vᵢ)</span>: place them side by side, adding no arrows. If the domains overlap, rename points first.</p>
+     <p><b>Invariance:</b> <span class="m">Mᵢ, w ⊨ φ</span> iff <span class="m">⊎Mᵢ, w ⊨ φ</span>. Proof by induction on φ. In the ◇ case an arrow <span class="m">Rwu</span> of the union lies in some <span class="m">Rⱼ</span>, and since w is in both Wⱼ and Wᵢ, disjointness forces j = i.</p></div>
+    <div class="panel">
+     <div class="fig wide"><svg viewBox="0 0 600 190" id="duSvg" role="img" aria-label="Disjoint union"></svg></div>
+     <div class="row"><button class="btn primary" id="duGo">Put them together</button><button class="btn" id="duBreak">Cheat: add an arrow a → c</button></div>
+     <div class="out" id="duOut"></div>
+    </div>
+   </div>
+   <div>
+    <h3>Generated submodels</h3>
+    <div class="def"><b class="tag">Definition</b><p>Submodel: <span class="m">W′ ⊆ W</span>, <span class="m">R′ = R ∩ (W′ × W′)</span>, <span class="m">V′(p) = V(p) ∩ W′</span>. Generated (<span class="m">M′ ↣ M</span>): also closed under successors, so if <span class="m">w ∈ W′</span> and <span class="m">Rwu</span> then <span class="m">u ∈ W′</span>.</p>
+     <p>The submodel generated by X keeps every point reachable from X (in 0 or more steps). Generated by one point = rooted.</p></div>
+    <div class="panel">
+     <div class="fig wide"><svg viewBox="0 0 560 210" id="gsSvg" class="clickable" role="img" aria-label="Generated submodel"></svg></div>
+     <span class="hint">Click a point to grow the submodel it generates.</span>
+     <div class="row"><button class="btn" id="gsCut">Bad cut: keep only 1 and 2</button><button class="btn" id="gsReset">Reset</button></div>
+     <div class="out" id="gsOut"></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ L30 ============ -->
+<section class="band" id="l30">
+ <div class="wrap">
+  <h2>Lecture 30: maps between models</h2>
+  <p class="lede">When does a map from one model to another keep every formula's truth value? Below, the source model M never changes: a 4-cycle 0 → 1 → 2 → 3 → 0 with p at 0 and 2. Only the target and the map change, so you can see exactly what each definition demands.</p>
+
+  <div class="concept solo">
+   <div>
+    <h3>The definitions side by side</h3>
+    <div class="defgrid">
+<div class="def"><b class="tag">Homomorphism f: M → M′</b><p>(i) if <span class="m">w ∈ V(p)</span> then <span class="m">f(w) ∈ V′(p)</span>; (ii) if <span class="m">Rwu</span> then <span class="m">R′f(w)f(u)</span>. It copies letters and arrows forward. The target may have extra letters and extra arrows.</p></div>
+    <div class="def"><b class="tag">Strong homomorphism</b><p>Both become "iff": <span class="m">w ∈ V(p)</span> iff <span class="m">f(w) ∈ V′(p)</span>, and <span class="m">Rwu</span> iff <span class="m">R′f(w)f(u)</span>. Injective strong = <b>embedding</b>. Bijective strong = <b>isomorphism</b> (<span class="m">M ≅ M′</span>).</p></div>
+    <div class="def"><b class="tag">Bounded morphism</b><p>Atoms: w and f(w) have the same letters. <b>Forth:</b> <span class="m">Rwu ⇒ R′f(w)f(u)</span>. <b>Back:</b> if <span class="m">R′f(w)v′</span> then some v has <span class="m">Rwv</span> and <span class="m">f(v) = v′</span>. Surjective: M′ is a bounded morphic image, <span class="m">M ↠ M′</span>.</p></div>
+    <div class="def"><b class="tag">Bisimulation (lecture 31)</b><p>The same three conditions, but Z is a <b>relation</b>: a point may have several partners. Forth: <span class="m">wZw′, Rwu ⇒</span> some u′ with <span class="m">R′w′u′, uZu′</span>. Back: the mirror image.</p></div>
+    </div>
+   </div>
+  </div>
+  <div class="panel" id="morLab" style="margin-top:20px">
+
+     <div class="row" role="tablist" aria-label="Kind of map">
+      <button class="btn on" data-mor="hom">Homomorphism</button>
+      <button class="btn" data-mor="emb">Embedding</button>
+      <button class="btn" data-mor="iso">Isomorphism</button>
+      <button class="btn" data-mor="bm">Bounded morphism</button>
+      <button class="btn" data-mor="bis">Bisimulation</button>
+     </div>
+     <div class="morgrid"><div class="morL"><div class="fig wide"><svg viewBox="0 0 660 300" id="morSvg" role="img" aria-label="Source model, target model and the map"></svg></div>
+     <div class="out" id="morSay"></div>
+<div>
+      <div class="row"><span class="lbl" style="margin:0">Compare formulas at</span><span id="morPts" class="row"></span></div>
+      <div class="scroll" style="margin-top:8px"><table id="morTruth"></table></div>
+     </div>
+     </div><div class="morR"><ul class="checks" id="morChecks"></ul>
+     <div class="row" id="morExtra"></div>
+     
+   </div></div>
+  </div>
+
+  <div class="concept solo">
+   <div>
+    <h3>All five maps at a glance</h3>
+    <p>Each row is one of the maps above, checked against every definition. Read across a row to see which definitions it meets, and down the last column to see whether truth survived.</p>
+    <div class="scroll"><table id="morGrid"></table></div>
+    <div class="note" style="margin-top:14px"><b class="tag">The story in one paragraph</b>A homomorphism only pushes things forward, so extra letters or arrows in the target break truth (¬p flips at 1). Making everything "iff" (strong) fixes the letters and the arrows among image points, but an unmapped extra point can still be seen (◇□⊥ flips at 0 in the embedding). An isomorphism is a perfect renaming, so nothing can change. A bounded morphism asks for exactly what ◇ needs: forth for one direction, back for the other, so truth survives even though it collapses four points onto two and is not strong. A bisimulation goes one step further: a relation, so 0 can be matched with both e₁ and e₂, which no function could do.</div>
+   </div>
+  </div>
+
+  <div class="concept">
+   <div>
+    <h3>Proofs that maps preserve truth</h3>
+    <p><b>Generated submodels:</b> by induction; in the ◇ case closure keeps the successor inside M′.</p>
+    <p><b>Surjective strong homomorphism:</b> <span class="m">w ↭ f(w)</span>. Going back from M′ uses surjectivity to find v with f(v) = v′, then the "iff" to get Rwv. Isomorphisms give <span class="m">M ↭ M′</span>.</p>
+    <p><b>Bounded morphism:</b> <span class="m">M, w ⊨ φ</span> iff <span class="m">M′, f(w) ⊨ φ</span>. For ◇: forth turns a successor u of w into f(u); back turns a successor v′ of f(w) into some v with f(v) = v′. Surjectivity is only needed for global truth.</p>
+    <div class="note"><b class="tag">Lecture's example</b>ℕ with n → n+1, p at the evens, mapped onto <span class="m">{e ⇄ o}</span> by parity. Not strong (f(0) → f(5) in M′ but not 0 → 5), but a surjective bounded morphism. The bounded-morphism tab is the same idea on a 4-cycle.</div>
+   </div>
+   <div class="panel">
+     <h3 style="margin:0">Arrows on ℤ × ℤ collapse onto ℤ</h3>
+     <p style="margin:0">A point is an arrow <span class="m">x = (x₀, x₁)</span>. The map is its displacement <span class="m">f(x) = x₁ − x₀</span>. Composition becomes +, converse becomes negation, identity becomes 0.</p>
+     <div class="fig wide"><svg viewBox="0 0 640 210" id="dpSvg" role="img" aria-label="Displacement map"></svg></div>
+     <div class="two">
+      <div><label class="lbl" for="dpX0">x₀ = <b id="dpX0v">-1</b></label><input type="range" id="dpX0" min="-3" max="9" value="-1"></div>
+      <div><label class="lbl" for="dpX1">x₁ = <b id="dpX1v">6</b></label><input type="range" id="dpX1" min="-3" max="9" value="6"></div>
+     </div>
+     <div><label class="lbl" for="dpT">Split point x₀ + t, t = <b id="dpTv">3</b></label><input type="range" id="dpT" min="-6" max="12" value="3"></div>
+     <div class="row"><button class="btn" id="dpConv">Show the converse</button></div>
+     <div class="out" id="dpOut"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ L31 ============ -->
+<section class="band alt" id="l31">
+ <div class="wrap">
+  <h2>Lecture 31: bisimulation</h2>
+  <p class="lede">A bisimulation pairs up points that behave the same: same letters, and every move on one side can be copied on the other side, landing in a pair that is again related.</p>
+  <div class="concept">
+   <div>
+    <div class="def"><b class="tag">Definition</b>
+     <p>A nonempty <span class="m">Z ⊆ W × W′</span> with: <b>(i)</b> <span class="m">wZw′</span> ⇒ same letters; <b>(ii) forth</b> <span class="m">wZw′, Rwu</span> ⇒ some u′ with <span class="m">R′w′u′</span> and <span class="m">uZu′</span>; <b>(iii) back</b> <span class="m">wZw′, R′w′u′</span> ⇒ some u with <span class="m">Rwu</span> and <span class="m">uZu′</span>.</p>
+     <p>General τ: forth and back match whole tuples, slot by slot. <span class="m">w <span class="bis">↔</span> w′</span> means some bisimulation relates them.</p>
+    </div>
+    <div class="note"><b class="tag">As a game</b>A spoiler moves one token along an arrow. A duplicator must answer with an arrow on the other side so the two tokens stay Z-related. If the duplicator can always answer, the points are bisimilar.</div>
+    <div class="def"><b class="tag">Proposition</b><p>Isomorphisms, the identity on a component of a disjoint union, the identity on a generated submodel, and the graph <span class="m">{(w, f(w))}</span> of a bounded morphism are all bisimulations.</p></div>
+    <h3>Theorem: <span class="m">w <span class="bis">↔</span> w′ ⇒ w ↭ w′</span></h3>
+    <ol class="steps" id="thSteps">
+     <li>Fix Z. Prove for every pair <span class="m">wZw′</span>: <span class="m">w ⊨ φ</span> iff <span class="m">w′ ⊨ φ</span>, by induction on φ.</li>
+     <li>Letters: atoms condition. ⊥: false at both. ¬, ∨: apply the IH to the parts.</li>
+     <li>◇ψ, left to right: <span class="m">w ⊨ ◇ψ</span> gives u with Rwu, u ⊨ ψ. Forth gives u′ with <span class="m">R′w′u′</span>, uZu′.</li>
+     <li>IH on the pair (u, u′): <span class="m">u′ ⊨ ψ</span>, so <span class="m">w′ ⊨ ◇ψ</span>.</li>
+     <li>Right to left: same, using back. The IH is about all pairs in Z, which is why it can be used at (u, u′).</li>
+    </ol>
+    <div class="stepbar" id="thBar"><button class="btn prev">Back</button><button class="btn primary next">Next step</button><span class="cnt"></span></div>
+   </div>
+   <div class="panel">
+     <div class="two">
+      <div class="fig"><svg viewBox="0 0 400 300" id="bsL" role="img" aria-label="Model M"></svg></div>
+      <div class="fig"><svg viewBox="0 0 400 300" id="bsR" role="img" aria-label="Model M prime"></svg></div>
+     </div>
+     <label class="lbl">Tick the pairs in Z. Rows are points of M, columns points of M′.</label>
+     <div class="scroll"><table class="zm" id="bsZ"></table></div>
+     <div class="row"><button class="btn" id="bsLect">Lecture's Z</button><button class="btn" id="bsClear">Clear</button></div>
+     <ul class="checks" id="bsChecks"></ul>
+     <h3 style="margin:6px 0 0">Play the game from (1, a)</h3>
+     <div class="row"><button class="btn" id="bsMoveL">Spoiler moves in M</button><button class="btn" id="bsMoveR">Spoiler moves in M′</button><button class="btn" id="bsRestart">Restart</button></div>
+     <div class="out" id="bsGame"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ L32 ============ -->
+<section class="band" id="l32">
+ <div class="wrap">
+  <h2>Lecture 32: when equivalence means bisimilarity</h2>
+  <div class="concept">
+   <div>
+    <h3>First-order formulas can see more</h3>
+    <p>First-order logic names points with variables and compares them with =. The formula</p>
+    <p class="m" style="white-space:normal">∃y₁∃y₂∃y₃ (y₁≠y₂ ∧ y₁≠y₃ ∧ y₂≠y₃ ∧ Rxy₁ ∧ Rxy₂ ∧ Ry₁y₃ ∧ Ry₂y₃)</p>
+    <p>says "x is the top of a diamond". It is true at a (b, c, d) but false at 1, which has only one successor. Yet <span class="m">1 <span class="bis">↔</span> a</span>. So first-order formulas are not invariant under bisimulation; modal ones are.</p>
+    <div class="panel">
+     <div class="two">
+      <div class="fig"><svg viewBox="0 0 400 300" id="foL" role="img" aria-label="Model M"></svg></div>
+      <div class="fig"><svg viewBox="0 0 400 300" id="foR" role="img" aria-label="Model M prime"></svg></div>
+     </div>
+     <div class="row"><button class="btn primary" id="foGo">Look for a diamond at 1 and at a</button></div>
+     <div class="out" id="foOut">Press the button to search both models for the diamond shape.</div>
+    </div>
+   </div>
+   <div>
+    <h3>The converse fails: equivalent but not bisimilar</h3>
+    <p>No letters. M: a root w with one finite branch of each length n &gt; 0. N: the same plus one infinite branch. Then <span class="m">w ↭ w′</span> but no bisimulation links them.</p>
+    <div class="panel">
+     <div class="fig wide"><svg viewBox="0 0 760 340" id="trSvg" role="img" aria-label="Two trees"></svg></div>
+     <div class="row"><label class="lbl" for="trN" style="margin:0">Duplicator matches v′₀ with the branch of length</label><select id="trN"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></div>
+     <div class="row"><button class="btn primary" id="trStep">Spoiler walks down the infinite branch</button><button class="btn" id="trReset">Restart</button></div>
+     <div class="out" id="trOut"></div>
+     <div><label class="lbl" for="trD">A formula of modal depth d looks d steps down: d = <b id="trDv">2</b></label><input type="range" id="trD" min="1" max="5" value="2"></div>
+     <div class="out" id="trDOut"></div>
+    </div>
+   </div>
+  </div>
+
+  <div class="concept">
+   <div>
+    <h3>Hennessy–Milner theorem</h3>
+    <div class="def"><b class="tag">Image-finite</b><p>Every point has finitely many successors (finitely many tuples, in general). Finite models always are; ℕ with n → n+1 is; (ℕ, &lt;) is not; the trees above are not.</p></div>
+    <div class="def"><b class="tag">Theorem</b><p>For image-finite M, M′: <span class="m">w <span class="bis">↔</span> w′</span> iff <span class="m">w ↭ w′</span>. Proof: show <span class="m">Z = {(w,w′) | w ↭ w′}</span> is a bisimulation.</p></div>
+    <ol class="steps" id="hmSteps">
+     <li>Atoms: equivalent points agree on every letter.</li>
+     <li>Forth: let <span class="m">w ↭ w′</span>, Rwu. Suppose no successor of w′ is equivalent to u.</li>
+     <li><span class="m">w ⊨ ◇⊤</span>, so <span class="m">w′ ⊨ ◇⊤</span>: S′, the successors of w′, is nonempty. Image-finite: <span class="m">S′ = {w′₁, w′₂, w′₃}</span>.</li>
+     <li>For each i pick ψᵢ true at u, false at w′ᵢ (negate a separating formula if needed).</li>
+     <li><span class="m">u ⊨ ψ₁ ∧ ψ₂ ∧ ψ₃</span>, so <span class="m">w ⊨ ◇(ψ₁ ∧ ψ₂ ∧ ψ₃)</span>, so <span class="m">w′ ⊨ ◇(ψ₁ ∧ ψ₂ ∧ ψ₃)</span>.</li>
+     <li>Some w′ᵢ satisfies the conjunction, so <span class="m">w′ᵢ ⊨ ψᵢ</span>. Contradiction. Back is the mirror image.</li>
+    </ol>
+    <div class="stepbar" id="hmBar"><button class="btn prev">Back</button><button class="btn primary next">Next step</button><span class="cnt"></span></div>
+    <div class="note warn" style="margin-top:12px"><b class="tag">Where image-finite is used</b>Step 5 needs one finite formula ruling out all successors. With infinitely many you would need an infinite conjunction, and that is exactly the tree counterexample.</div>
+   </div>
+   <div>
+    <div class="fig"><svg viewBox="0 0 440 260" id="hmSvg" role="img" aria-label="Hennessy Milner proof picture"></svg></div>
+    <h3 style="margin-top:20px">Temporal bisimulation</h3>
+    <div class="def"><b class="tag">Definition</b><p>A bisimulation plus two clauses for arrows coming in: (iv) <span class="m">wZw′, Ruw</span> ⇒ some u′ with <span class="m">uZu′, R′u′w′</span>; (v) the mirror image.</p></div>
+    <div class="panel">
+     <div class="fig wide"><svg viewBox="0 0 560 170" id="zzSvg" role="img" aria-label="Integers and naturals"></svg></div>
+     <div class="row"><button class="btn primary" id="zzGo">Check P⊤ at 0</button></div>
+     <div class="out" id="zzOut">ℕ is the submodel of (ℤ, &lt;) generated by 0, so the two are bisimilar for ◇. But P looks backward.</div>
+    </div>
+    <h3 style="margin-top:20px">Building bisimulations from others</h3>
+    <ul class="tight">
+     <li><b>Composition:</b> if <span class="m">Z₀: M₀ <span class="bis">↔</span> M₁</span> and <span class="m">Z₁: M₁ <span class="bis">↔</span> M₂</span>, then <span class="m">Z₀ ∘ Z₁</span> is a bisimulation <span class="m">M₀ <span class="bis">↔</span> M₂</span>. Chain the forth steps, then the back steps.</li>
+     <li><b>Unions:</b> any union of bisimulations is a bisimulation: a pair in the union lies in some Zⱼ, which answers its moves.</li>
+     <li>So the union of all of them is the <b>largest bisimulation</b>, and <span class="m">w <span class="bis">↔</span> w′</span> iff it contains (w, w′).</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ SHEET ============ -->
+<section class="band alt" id="sheet">
+ <div class="wrap">
+  <h2>Cheat sheet</h2>
+  <p class="lede">Every definition from the eight lectures on one table.</p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Concept</th><th>Definition</th><th>Remember it as</th></tr></thead>
+   <tbody id="sheetBody"></tbody>
+  </table></div>
+ </div>
+</section>
+<footer class="wrap">Built for IT543 revision, lectures 25 to 32. Diagrams are computed live in your browser, so every ✓ and ✗ is checked, not typed.</footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+const safe=(n,f)=>{try{f()}catch(e){console.error('widget '+n,e)}};
+const bits=(m,n)=>{const a=[];for(let i=0;i<n;i++)if(m>>i&1)a.push(i);return a};
+
+/* ---------- formula parser ---------- */
+function tokenize(s){
+  const t=[];let i=0;
+  const multi=[['<->','iff'],['->','imp'],['=>','imp'],['<>','dia'],['[]','box'],['/\\','and'],['\\/','or'],['_|_','bot']];
+  const single={'¬':'not','~':'not','!':'not','∧':'and','&':'and','^':'and','∨':'or','|':'or','→':'imp','↔':'iff','◇':'dia','◊':'dia','□':'box','⊤':'top','T':'top','⊥':'bot','(':'(',')':')'};
+  const words={not:'not',and:'and',or:'or',top:'top',true:'top',bot:'bot',false:'bot',dia:'dia',box:'box'};
+  while(i<s.length){
+    const c=s[i];
+    if(/\s/.test(c)){i++;continue}
+    const m=multi.find(([k])=>s.startsWith(k,i));
+    if(m){t.push({k:m[1]});i+=m[0].length;continue}
+    const w=/^[a-z]+/.exec(s.slice(i));
+    if(w&&words[w[0]]){t.push({k:words[w[0]]});i+=w[0].length;continue}
+    if(/[pqrs]/.test(c)){t.push({k:'var',n:c});i++;continue}
+    if(single[c]){t.push({k:single[c]});i++;continue}
+    throw new Error('I do not recognise "'+c+'". Letters are p, q, r, s.');
+  }
+  return t;
+}
+function parse(s){
+  const t=tokenize(s);let i=0;
+  if(!t.length)throw new Error('Type a formula.');
+  const peek=()=>t[i]&&t[i].k, eat=k=>{if(peek()!==k)throw new Error('Expected '+(k===')'?'a closing bracket':k)+'.');i++};
+  const iff=()=>{let a=imp();while(peek()==='iff'){i++;a={t:'iff',a,b:imp()}}return a};
+  const imp=()=>{const a=or();if(peek()==='imp'){i++;return{t:'imp',a,b:imp()}}return a};
+  const or=()=>{let a=and();while(peek()==='or'){i++;a={t:'or',a,b:and()}}return a};
+  const and=()=>{let a=un();while(peek()==='and'){i++;a={t:'and',a,b:un()}}return a};
+  const un=()=>{const k=peek();if(k==='not'||k==='dia'||k==='box'){i++;return{t:k,a:un()}}return atom()};
+  const atom=()=>{const x=t[i];if(!x)throw new Error('The formula stops too early.');
+    if(x.k==='var'){i++;return{t:'var',n:x.n}}
+    if(x.k==='top'||x.k==='bot'){i++;return{t:x.k}}
+    if(x.k==='('){i++;const a=iff();eat(')');return a}
+    throw new Error('Something is missing before a connective.')};
+  const f=iff();if(i<t.length)throw new Error('Extra symbols at the end.');return f;
+}
+const PREC={iff:1,imp:2,or:3,and:4,not:5,dia:5,box:5,var:6,top:6,bot:6};
+function show(f,p=0,leaf){
+  let s;
+  switch(f.t){
+    case'var':s=leaf?leaf(f.n):f.n;break;
+    case'top':s='⊤';break;case'bot':s='⊥';break;
+    case'not':s='¬'+show(f.a,5,leaf);break;
+    case'dia':s='◇'+show(f.a,5,leaf);break;
+    case'box':s='□'+show(f.a,5,leaf);break;
+    case'and':s=show(f.a,4,leaf)+' ∧ '+show(f.b,5,leaf);break;
+    case'or':s=show(f.a,3,leaf)+' ∨ '+show(f.b,4,leaf);break;
+    case'imp':s=show(f.a,3,leaf)+' → '+show(f.b,2,leaf);break;
+    case'iff':s=show(f.a,2,leaf)+' ↔ '+show(f.b,2,leaf);break;
+  }
+  return PREC[f.t]<p?'('+s+')':s;
+}
+function evalM(f,M){
+  const all=(1<<M.n)-1;
+  switch(f.t){
+    case'var':return (M.V[f.n]||0)&all;
+    case'top':return all;case'bot':return 0;
+    case'not':return all&~evalM(f.a,M);
+    case'and':return evalM(f.a,M)&evalM(f.b,M);
+    case'or':return evalM(f.a,M)|evalM(f.b,M);
+    case'imp':return (all&~evalM(f.a,M))|evalM(f.b,M);
+    case'iff':return all&~(evalM(f.a,M)^evalM(f.b,M));
+    case'dia':{const x=evalM(f.a,M);let r=0;for(let i=0;i<M.n;i++)if(M.succ[i]&x)r|=1<<i;return r}
+    case'box':{const x=evalM(f.a,M);let r=0;for(let i=0;i<M.n;i++)if((M.succ[i]&~x)===0)r|=1<<i;return r}
+  }
+}
+function subs(f,acc=[],seen=new Set()){
+  ['a','b'].forEach(k=>f[k]&&subs(f[k],acc,seen));
+  const s=show(f);if(!seen.has(s)){seen.add(s);acc.push(f)}return acc;
+}
+function lettersOf(f,s=new Set()){if(f.t==='var')s.add(f.n);['a','b'].forEach(k=>f[k]&&lettersOf(f[k],s));return[...s].sort()}
+function depth(f){if(f.t==='dia'||f.t==='box')return 1+depth(f.a);return Math.max(0,...['a','b'].filter(k=>f[k]).map(k=>depth(f[k])))}
+
+/* ---------- graph drawing ---------- */
+let gid=0;
+function drawGraph(svg,G,o={}){
+  if(!svg.dataset.gid)svg.dataset.gid='g'+(gid++);
+  const id=svg.dataset.gid, r=o.r||24, P={};
+  G.nodes.forEach(n=>P[n.id]=n);
+  const cx=o.cx!=null?o.cx:G.nodes.reduce((s,n)=>s+n.x,0)/G.nodes.length;
+  const cy=o.cy!=null?o.cy:G.nodes.reduce((s,n)=>s+n.y,0)/G.nodes.length;
+  let h='<defs>'+['ink','blue','red','gold'].map(c=>`<marker id="${id}${c}" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk-${c}"/></marker>`).join('')+'</defs>';
+  h+=o.under||'';
+  const labels=[];
+  G.edges.forEach((e,k)=>{
+    const A=P[e.a],B=P[e.b];if(!A||!B)return;
+    const col=e.color||'ink';let d,lx,ly;
+    if(e.a===e.b){
+      let deg=A.loop!=null?A.loop:(Math.atan2(A.y-cy,A.x-cx)*180/Math.PI);
+      if(!isFinite(deg)||(A.x===cx&&A.y===cy))deg=-90;
+      deg+=(e.shift||0);
+      const th=deg*Math.PI/180,ra=A.r||r;
+      const pt=(a,rr)=>[A.x+rr*Math.cos(a),A.y+rr*Math.sin(a)];
+      const p1=pt(th-.42,ra),p2=pt(th+.42,ra+3),c1=pt(th-.75,ra+44),c2=pt(th+.75,ra+44);
+      d=`M${p1[0].toFixed(1)},${p1[1].toFixed(1)} C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+      [lx,ly]=pt(th,ra+46);
+    }else{
+      const rev=G.edges.some(f=>f.a===e.b&&f.b===e.a);
+      const bend=e.bend!=null?e.bend:(rev?20:0);
+      const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+      const ra=A.r||r,rb=(B.r||r)+2;
+      if(!bend){
+        const sx=A.x+dx/L*ra,sy=A.y+dy/L*ra,ex=B.x-dx/L*rb,ey=B.y-dy/L*rb;
+        d=`M${sx.toFixed(1)},${sy.toFixed(1)} L${ex.toFixed(1)},${ey.toFixed(1)}`;
+        lx=(A.x+B.x)/2+nx*(e.lo||14);ly=(A.y+B.y)/2+ny*(e.lo||14);
+      }else{
+        const mx=(A.x+B.x)/2+nx*bend*2,my=(A.y+B.y)/2+ny*bend*2;
+        const u1x=mx-A.x,u1y=my-A.y,l1=Math.hypot(u1x,u1y),u2x=mx-B.x,u2y=my-B.y,l2=Math.hypot(u2x,u2y);
+        const sx=A.x+u1x/l1*ra,sy=A.y+u1y/l1*ra,ex=B.x+u2x/l2*rb,ey=B.y+u2y/l2*rb;
+        d=`M${sx.toFixed(1)},${sy.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`;
+        lx=.25*A.x+.5*mx+.25*B.x+nx*(e.lo||10);ly=.25*A.y+.5*my+.25*B.y+ny*(e.lo||10);
+      }
+    }
+    const ink=(e.cls||'').includes('map')?'':' inkable';
+    h+=`<path class="edge ${col!=='ink'?col:''} ${e.cls||''}${ink}" d="${d}" pathLength="1" ${e.noHead?'':`marker-end="url(#${id}${col})"`}/>`;
+    if(e.label)labels.push(`<text class="elab" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dy=".35em" style="fill:var(--${col==='ink'?'ink':col})">${esc(e.label)}</text>`);
+  });
+  h+=labels.join('');
+  h+=o.mid||'';
+  G.nodes.forEach(n=>{
+    const ra=n.r||r, tags=(n.tags||[]).join(' ');
+    const two=tags&&!n.noTag;
+    h+=`<g class="node ${n.cls||''}" data-id="${esc(n.id)}" transform="translate(${n.x},${n.y})"${o.click?` tabindex="0" role="button" aria-label="${esc(n.label)}"`:''}><circle r="${ra}"/>`+
+      (n.label!==''?`<text class="nlab" y="${two?-3:5}">${esc(n.label)}</text>`:'')+
+      (two?`<text class="ntag" y="${n.label===''?5:14}">${esc(tags)}</text>`:'')+`</g>`;
+  });
+  h+=o.over||'';
+  svg.innerHTML=h;
+}
+function clickNodes(svg,fn){
+  svg.addEventListener('click',e=>{const g=e.target.closest('.node');if(g)fn(g.dataset.id)});
+  svg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('.node');if(g){e.preventDefault();fn(g.dataset.id)}}});
+}
+const io=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('ink');io.unobserve(x.target);setTimeout(()=>x.target.classList.add('done'),1300)}}),{threshold:.25}):null;
+$$('.fig').forEach(f=>io?io.observe(f):f.classList.add('done'));
+
+function stepper(list,bar,onStep){
+  const items=$$('li',list),prev=$('.prev',bar),next=$('.next',bar),cnt=$('.cnt',bar);let i=0;
+  const go=k=>{i=Math.max(0,Math.min(items.length-1,k));items.forEach((li,j)=>{li.classList.toggle('on',j<=i);li.classList.toggle('cur',j===i)});cnt.textContent=`Step ${i+1} of ${items.length}`;prev.disabled=i===0;next.disabled=i===items.length-1;onStep&&onStep(i)};
+  prev.onclick=()=>go(i-1);next.onclick=()=>go(i+1);go(0);return go;
+}
+function buttonsGroup(sel,attr,fn){const bs=$$(sel);bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset[attr])}));}
+const nm=(ids,names)=>ids.length?'{'+ids.map(i=>names[i]).join(', ')+'}':'∅';
+
+/* ================= PLAYGROUND ================= */
+let pgLoad=null;
+safe('playground',()=>{
+  const svg=$('#pgSvg');
+  const LAY={2:[[140,170],[380,170]],3:[[110,170],[350,75],[350,260]],4:[[120,85],[400,85],[400,250],[120,250]],
+    5:[0,1,2,3,4].map(k=>{const a=(-90+72*k)*Math.PI/180;return[260+125*Math.cos(a),168+118*Math.sin(a)]})};
+  const S={n:3,E:new Set(['0>1','0>2']),V:{p:2,q:0},mode:'arrow',sel:null,f:null,step:-1,at:0,bad:-1};
+  const PRE=[
+    {t:'Lecture 25: w1 sees w2 and w3',n:3,e:['0>1','0>2'],p:[1],q:[],f:'◇p'},
+    {t:'Dead end: □p true, ◇p false',n:2,e:['0>1'],p:[],q:[],f:'□p → ◇p'},
+    {t:'Reflexive frame: T holds',n:3,e:['0>0','1>1','2>2','0>1','1>2'],p:[0,1],q:[],f:'□p → p'},
+    {t:'Symmetric frame: B holds',n:3,e:['0>1','1>0','1>2','2>1'],p:[0],q:[],f:'p → □◇p'},
+    {t:'Transitive frame: 4 holds',n:3,e:['0>1','1>2','0>2'],p:[1,2],q:[],f:'□p → □□p'},
+    {t:'Not transitive: 4 fails',n:3,e:['0>1','1>2'],p:[1],q:[],f:'□p → □□p'},
+    {t:'Two points, all arrows (general frame)',n:2,e:['0>0','0>1','1>0','1>1'],p:[0],q:[],f:'◇p → □p'},
+    {t:'K: always valid',n:4,e:['0>1','0>2','2>3','3>3'],p:[1,2],q:[1],f:'□(p → q) → (□p → □q)'}
+  ];
+  $('#pgPreset').innerHTML=PRE.map((p,i)=>`<option value="${i}">${esc(p.t)}</option>`).join('');
+  const CH=['◇p','□p','□p → p','□p → ◇p','p → ◇p','p → □◇p','◇p → □◇p','□p → □□p','◇⊤','□⊥','□(p → q) → (□p → □q)'];
+  $('#pgChips').innerHTML=CH.map(c=>`<button class="chip" data-f="${esc(c)}">${esc(c)}</button>`).join('');
+  const names=()=>Array.from({length:S.n},(_,i)=>'w'+(i+1));
+  const model=()=>{const succ=Array(S.n).fill(0);S.E.forEach(k=>{const[a,b]=k.split('>').map(Number);if(a<S.n&&b<S.n)succ[a]|=1<<b});return{n:S.n,succ,V:{p:S.V.p,q:S.V.q,r:0,s:0}}};
+  function render(){
+    const L=LAY[S.n],M=model(),nms=names();
+    let hl=0;const list=S.f?subs(S.f):[];
+    if(S.f&&S.step>=0)hl=evalM(list[S.step],M);
+    const G={nodes:L.map((xy,i)=>({id:String(i),x:xy[0],y:xy[1],label:nms[i],tags:[...(S.V.p>>i&1?['p']:[]),...(S.V.q>>i&1?['q']:[])],
+      cls:[(hl>>i&1)?'hl':'',S.sel===i?'sel':'',S.bad===i?'bad':''].join(' ')})),edges:[...S.E].map(k=>{const[a,b]=k.split('>');return{a,b}}).filter(e=>+e.a<S.n&&+e.b<S.n)};
+    drawGraph(svg,G,{click:true,cx:260,cy:168});
+    $('#pgAt').innerHTML=nms.map((n,i)=>`<option value="${i}"${i===S.at?' selected':''}>${n}</option>`).join('');
+    $('#pgSubs').innerHTML=list.map((f,i)=>`<button class="chip${i===S.step?' on':''}" data-s="${i}">${esc(show(f))}</button>`).join('');
+    explain();
+  }
+  function explain(){
+    const out=$('#pgOut');if(!S.f){out.textContent='Type a formula above.';return}
+    const list=subs(S.f),M=model(),nms=names(),f=list[S.step<0?list.length-1:S.step],w=S.at,set=evalM(f,M),val=set>>w&1;
+    const V=g=>evalM(g,M),tv=(g,x)=>V(g)>>x&1,succ=bits(M.succ[w],S.n);
+    let why='';
+    switch(f.t){
+      case'var':why=val?`${nms[w]} ∈ V(${f.n}) = ${nm(bits(S.V[f.n],S.n),nms)}`:`${nms[w]} ∉ V(${f.n}) = ${nm(bits(S.V[f.n],S.n),nms)}`;break;
+      case'top':why='⊤ is true everywhere';break;case'bot':why='⊥ is false everywhere';break;
+      case'not':why=`${show(f.a)} is ${tv(f.a,w)?'true':'false'} at ${nms[w]}, and ¬ flips it`;break;
+      case'and':case'or':case'iff':why=`${show(f.a)} is ${tv(f.a,w)?'true':'false'} and ${show(f.b)} is ${tv(f.b,w)?'true':'false'} at ${nms[w]}`;break;
+      case'imp':why=tv(f.a,w)?(tv(f.b,w)?`both sides are true at ${nms[w]}`:`${show(f.a)} is true but ${show(f.b)} is false at ${nms[w]}: the only way an implication fails`):`${show(f.a)} is false at ${nms[w]}, so the implication holds automatically`;break;
+      case'dia':{const good=succ.filter(x=>tv(f.a,x));why=!succ.length?`${nms[w]} has no successors, so no successor can make ${show(f.a)} true`:good.length?`${nms[w]} → ${nms[good[0]]} and ${show(f.a)} is true at ${nms[good[0]]}`:`every successor (${succ.map(x=>nms[x]).join(', ')}) makes ${show(f.a)} false`;break}
+      case'box':{const badS=succ.filter(x=>!tv(f.a,x));why=!succ.length?`${nms[w]} has no successors, so "every successor satisfies ${show(f.a)}" is vacuously true`:badS.length?`${nms[w]} → ${nms[badS[0]]} but ${show(f.a)} is false at ${nms[badS[0]]}`:`every successor (${succ.map(x=>nms[x]).join(', ')}) satisfies ${show(f.a)}`;break}
+    }
+    const mr=f.t==='dia'?` As sets: ⟦${esc(show(f))}⟧ = m<sub>R</sub>(⟦${esc(show(f.a))}⟧) = m<sub>R</sub>(${esc(nm(bits(V(f.a),S.n),nms))}).`:'';
+    out.innerHTML=`<span class="m" style="white-space:normal">${esc(show(f))}</span> is true at <b>${esc(nm(bits(set,S.n),nms))}</b>.<br>At ${nms[w]} it is <span class="${val?'yes':'no'}">${val?'true':'false'}</span> because ${esc(why)}.${mr}`;
+  }
+  function setF(txt){
+    try{S.f=parse(txt);$('#pgErr').textContent='';S.step=subs(S.f).length-1}catch(e){S.f=null;$('#pgErr').textContent=e.message}
+    S.bad=-1;render();
+  }
+  pgLoad=i=>{const p=PRE[i];S.n=p.n;S.E=new Set(p.e);S.V={p:p.p.reduce((m,x)=>m|1<<x,0),q:p.q.reduce((m,x)=>m|1<<x,0)};S.sel=null;S.at=0;$('#pgN').value=p.n;$('#pgPreset').value=i;$('#pgF').value=p.f;setF(p.f);$('#pgVOut').textContent='Press "Check validity" to search every allowed valuation for a counterexample.'};
+  clickNodes(svg,id=>{const i=+id;S.bad=-1;
+    if(S.mode==='arrow'){if(S.sel===null)S.sel=i;else{const k=S.sel+'>'+i;S.E.has(k)?S.E.delete(k):S.E.add(k);S.sel=null}}
+    else S.V[S.mode]^=1<<i;
+    S.at=i;render()});
+  buttonsGroup('#play [data-mode]','mode',m=>{S.mode=m;S.sel=null;$('#pgHint').textContent=m==='arrow'?'Click a point, then another, to add or remove an arrow. Click one point twice for a loop.':`Click a point to make ${m} true or false there.`;render()});
+  $('#pgN').onchange=e=>{S.n=+e.target.value;S.V.p&=(1<<S.n)-1;S.V.q&=(1<<S.n)-1;S.sel=null;S.at=Math.min(S.at,S.n-1);render()};
+  $('#pgPreset').onchange=e=>pgLoad(+e.target.value);
+  $('#pgF').addEventListener('input',e=>setF(e.target.value));
+  $('#pgChips').onclick=e=>{const b=e.target.closest('[data-f]');if(b){$('#pgF').value=b.dataset.f;setF(b.dataset.f)}};
+  $('#pgSubs').onclick=e=>{const b=e.target.closest('[data-s]');if(b){S.step=+b.dataset.s;render()}};
+  $('#pgAt').onchange=e=>{S.at=+e.target.value;render()};
+  let playing=false;
+  $('#pgPlay').onclick=async()=>{if(!S.f||playing)return;playing=true;const n=subs(S.f).length;for(let i=0;i<n;i++){S.step=i;render();await wait(900)}playing=false};
+  function admissible(){
+    const n=S.n,all=(1<<n)-1;
+    if($('#pgA').value==='all')return Array.from({length:1<<n},(_,i)=>i);
+    const M=model(),mR=x=>{let r=0;for(let i=0;i<n;i++)if(M.succ[i]&x)r|=1<<i;return r};
+    const A=new Set([0]);let grew=true;
+    while(grew){grew=false;const cur=[...A];for(const x of cur){for(const y of[all&~x,mR(x),...cur.map(z=>x|z)])if(!A.has(y)){A.add(y);grew=true}}}
+    return[...A].sort((a,b)=>a-b);
+  }
+  $('#pgValid').onclick=()=>{
+    if(!S.f)return;const nms=names(),L=lettersOf(S.f),A=admissible(),M=model(),all=(1<<S.n)-1;
+    const total=A.length**L.length;let found=null,idx=Array(L.length).fill(0);
+    for(let c=0;c<total&&!found;c++){let x=c;L.forEach((l,j)=>{idx[j]=x%A.length;x=Math.floor(x/A.length)});
+      const V={p:0,q:0,r:0,s:0};L.forEach((l,j)=>V[l]=A[idx[j]]);const t=evalM(S.f,{...M,V});
+      if(t!==all)found={V,w:bits(all&~t,S.n)[0]}}
+    const fam=$('#pgA').value==='all'?`all ${A.length} subsets`:`A = {${A.map(a=>nm(bits(a,S.n),nms)).join(', ')}}`;
+    if(found){S.V={p:found.V.p,q:found.V.q};S.bad=found.w;S.at=found.w;S.step=subs(S.f).length-1;render();
+      $('#pgVOut').innerHTML=`<span class="no">Not valid.</span> Counterexample: ${L.map(l=>`V(${l}) = ${esc(nm(bits(found.V[l],S.n),nms))}`).join(', ')}. It fails at <b>${nms[found.w]}</b> (red ring). I have put that valuation on the picture. Allowed sets: ${esc(fam)}.`}
+    else{S.bad=-1;render();$('#pgVOut').innerHTML=`<span class="yes">Valid${$('#pgA').value==='all'?' on this frame':' on this general frame'}.</span> True at every point under all ${total} allowed valuation${total===1?'':'s'} (${esc(fam)}).`}
+  };
+  pgLoad(0);
+});
+
+/* ================= RELATION LAB ================= */
+safe('relations',()=>{
+  const svg=$('#relSvg');
+  const POS={3:[[210,58],[350,238],[70,238]],4:[[90,70],[330,70],[330,230],[90,230]]};
+  const PRE=[
+    {t:'chain 1 → 2 → 3 → 4',n:4,l:['1','2','3','4'],e:[[0,1],[1,2],[2,3]]},
+    {t:'< on {1, 2, 3, 4}',n:4,l:['1','2','3','4'],e:[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]]},
+    {t:'≤ on {1, 2, 3, 4}',n:4,l:['1','2','3','4'],e:[[0,0],[1,1],[2,2],[3,3],[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]]},
+    {t:'divides and ≠, on {1, 2, 3, 6}',n:4,l:['1','2','3','6'],e:[[0,1],[0,2],[0,3],[1,3],[2,3]]},
+    {t:'cycle x → y → z → x',n:3,l:['x','y','z'],e:[[0,1],[1,2],[2,0]]},
+    {t:'a tree',n:4,l:['r','a','b','c'],e:[[0,1],[0,2],[2,3]]},
+    {t:'a diamond (two parents)',n:4,l:['r','a','b','c'],e:[[0,1],[0,2],[1,3],[2,3]]},
+    {t:'root with a loop',n:3,l:['r','a','b'],e:[[0,0],[0,1],[0,2]]},
+    {t:'empty: draw your own',n:4,l:['1','2','3','4'],e:[]}
+  ];
+  $('#relPreset').innerHTML=PRE.map((p,i)=>`<option value="${i}">${esc(p.t)}</option>`).join('');
+  let S={n:4,l:[],E:new Set(),added:new Set(),fresh:new Set(),sel:null,busy:false};
+  const has=(a,b)=>S.E.has(a+'>'+b);
+  function closurePlus(E,n){const R=Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>E.has(i+'>'+j)));for(let k=0;k<n;k++)for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(R[i][k]&&R[k][j])R[i][j]=true;return R}
+  function load(i){const p=PRE[i];S={n:p.n,l:p.l,E:new Set(p.e.map(([a,b])=>a+'>'+b)),added:new Set(),fresh:new Set(),sel:null,busy:false};render();$('#relMsg').textContent='Showing: '+p.t+'.'}
+  function render(){
+    const P=POS[S.n];
+    drawGraph(svg,{nodes:P.map((xy,i)=>({id:String(i),x:xy[0],y:xy[1],label:S.l[i],cls:S.sel===i?'sel':''})),
+      edges:[...S.E].map(k=>{const[a,b]=k.split('>');return{a,b,color:S.added.has(k)?'blue':'ink',cls:S.fresh.has(k)?'fresh':''}})},{click:true,cx:210,cy:150,r:22});
+    S.fresh.clear();checks();
+  }
+  function checks(){
+    const n=S.n,L=S.l,I=[...Array(n).keys()],out=[];
+    const w=(ok,name,why)=>out.push({ok,name,why});
+    let x;
+    x=I.find(i=>!has(i,i));w(x===undefined,'Reflexive',x===undefined?'every point has a loop':`no loop at ${L[x]}`);
+    x=I.find(i=>has(i,i));w(x===undefined,'Irreflexive',x===undefined?'no loops':`loop at ${L[x]}`);
+    let pr=null;for(const i of I)for(const j of I)if(!pr&&has(i,j)&&!has(j,i))pr=[i,j];
+    w(!pr,'Symmetric',pr?`${L[pr[0]]} → ${L[pr[1]]} but no arrow back`:'every arrow has a return arrow');
+    pr=null;for(const i of I)for(const j of I)if(!pr&&i!==j&&has(i,j)&&has(j,i))pr=[i,j];
+    w(!pr,'Antisymmetric',pr?`${L[pr[0]]} ⇄ ${L[pr[1]]} with ${L[pr[0]]} ≠ ${L[pr[1]]}`:'no two-way arrows between different points');
+    let tr=null;for(const i of I)for(const j of I)for(const k of I)if(!tr&&has(i,j)&&has(j,k)&&!has(i,k))tr=[i,j,k];
+    w(!tr,'Transitive',tr?`${L[tr[0]]} → ${L[tr[1]]} → ${L[tr[2]]} but no ${L[tr[0]]} → ${L[tr[2]]}`:'every two-step path has a shortcut');
+    pr=null;for(const i of I)for(const j of I)if(!pr&&i<j&&!has(i,j)&&!has(j,i))pr=[i,j];
+    const tri=!pr;w(tri,'Trichotomy',pr?`${L[pr[0]]} and ${L[pr[1]]} are not comparable`:'any two different points are comparable');
+    x=I.find(i=>!has(i,i));const con=tri&&x===undefined;w(con,'Connected (Rxy ∨ Ryx)',!tri?`${L[pr[0]]} and ${L[pr[1]]} are not comparable`:x!==undefined?`needs Rxx too: no loop at ${L[x]}`:'every pair, including x with itself');
+    x=I.find(i=>!I.some(j=>has(i,j)));w(x===undefined,'Serial (lecture 25, axiom D)',x===undefined?'every point has a successor':`${L[x]} is a dead end`);
+    let eu=null;for(const i of I)for(const j of I)for(const k of I)if(!eu&&has(i,j)&&has(i,k)&&!has(j,k))eu=[i,j,k];
+    w(!eu,'Euclidean (axiom 5)',eu?`${L[eu[0]]} → ${L[eu[1]]}, ${L[eu[0]]} → ${L[eu[2]]}, but no ${L[eu[1]]} → ${L[eu[2]]}`:'Rxy ∧ Rxz → Ryz');
+    const Rp=closurePlus(S.E,n),star=(i,j)=>i===j||Rp[i][j];
+    const roots=I.filter(r=>I.every(t=>star(r,t)));
+    const t1=roots.length===1, cyc=I.find(i=>Rp[i][i]);
+    const multi=I.find(t=>t!==roots[0]&&I.filter(s=>has(s,t)).length!==1);
+    const treeOk=t1&&multi===undefined&&cyc===undefined;
+    const tw=!t1?(roots.length?`more than one point reaches everything`:'no single point reaches every point'):multi!==undefined?`${L[multi]} has ${I.filter(s=>has(s,multi)).length} parents`:cyc!==undefined?`${L[cyc]} lies on a cycle`:`root ${L[roots[0]]}, unique parents, no cycles`;
+    w(treeOk,'Tree',tw);
+    $('#relChecks').innerHTML=out.map(o=>`<li class="${o.ok?'':'no'}"><span>${esc(o.name)}<small>${esc(o.why)}</small></span></li>`).join('');
+    const g=k=>out.find(o=>o.name.startsWith(k)).ok;
+    const spo=g('Irreflexive')&&g('Transitive'),po=g('Reflexive')&&g('Antisymmetric')&&g('Transitive');
+    const cl=[['Strict partial order',spo],['Linear order',spo&&tri],['Partial order',po],['Reflexive linear order',po&&con],['Tree',treeOk]];
+    $('#relCls').innerHTML=cl.map(([n,o])=>`<span class="${o?'yes':''}">${o?'✓ ':'✗ '}${esc(n)}</span>`).join('');
+  }
+  clickNodes(svg,id=>{if(S.busy)return;const i=+id;if(S.sel===null){S.sel=i}else{const k=S.sel+'>'+i;if(S.E.has(k)){S.E.delete(k);S.added.delete(k)}else{S.E.add(k);S.fresh.add(k)}S.sel=null}render()});
+  $('#relPreset').onchange=e=>load(+e.target.value);
+  $('#relReset').onclick=()=>load(+$('#relPreset').value);
+  $('#relPlus').onclick=async()=>{
+    if(S.busy)return;S.busy=true;let total=0,round=0;
+    while(true){const add=[];const I=[...Array(S.n).keys()];for(const i of I)for(const j of I)for(const k of I)if(has(i,j)&&has(j,k)&&!has(i,k)&&!add.includes(i+'>'+k))add.push(i+'>'+k);
+      if(!add.length)break;round++;
+      for(const k of add){S.E.add(k);S.added.add(k);S.fresh.add(k);total++;render();const[a,b]=k.split('>');$('#relMsg').textContent=`Round ${round}: added ${S.l[a]} → ${S.l[b]}${a===b?' (a loop: '+S.l[a]+' is on a cycle)':''}.`;await wait(550)}}
+    $('#relMsg').textContent=total?`Done: R⁺ added ${total} arrow${total>1?'s':''} in ${round} round${round>1?'s':''}. It is now transitive.`:'Nothing to add: R is already transitive, so R⁺ = R.';S.busy=false};
+  $('#relStar').onclick=()=>{if(S.busy)return;let c=0;for(let i=0;i<S.n;i++){const k=i+'>'+i;if(!S.E.has(k)){S.E.add(k);S.added.add(k);S.fresh.add(k);c++}}render();$('#relMsg').textContent=c?`Added ${c} loop${c>1?'s':''} (0 steps). After R⁺, this gives R*.`:'Every point already has a loop.'};
+  load(0);
+});
+
+/* ================= LTS (L25) and PDL (L26) ================= */
+function ltsWidget(svg,opt){
+  const POS=[[70,205],[220,205],[330,70],[450,205]],N=['w1','w2','w3','w4'];
+  const S={extra:false,p:opt.p||0,start:0,focus:-1};
+  const rel=()=>({a:[[0,1],[3,3],...(S.extra?[[3,1]]:[])],b:[[1,2]],c:[[3,2]]});
+  function draw(hl=0,ring=-1){
+    const R=rel(),E=[];
+    Object.entries(R).forEach(([l,ps])=>ps.forEach(([x,y])=>E.push({a:String(x),b:String(y),label:l,color:(l==='a'&&x===3&&y===1)?'blue':'ink',cls:(l==='a'&&x===3&&y===1)?'fresh':'',bend:(x===3&&y===1)?-26:undefined,shift:x===3&&y===3?0:0})));
+    drawGraph(svg,{nodes:POS.map((xy,i)=>({id:String(i),x:xy[0],y:xy[1],label:N[i],loop:i===3?-90:undefined,tags:S.p>>i&1?['p']:[],cls:[(hl>>i&1)?'hl':'',ring===i?'tok':''].join(' ')})),edges:E},{click:true,cx:270,cy:150});
+  }
+  return{S,rel,draw,N};
+}
+safe('lts',()=>{
+  const W=ltsWidget($('#ltsSvg'),{});
+  function out(){
+    const R=W.rel(),det=Object.values(R).every(ps=>[0,1,2,3].every(s=>ps.filter(([x])=>x===s).length<=1));
+    let s=det?'<span class="yes">Deterministic:</span> from every state, each label has at most one arrow. w4 has two arrows, but with different labels (a and c), which is allowed.':
+      '<span class="no">Nondeterministic:</span> from w4, program a has two possible results, w4 and w2.';
+    if(W.S.focus>=0){const f=W.S.focus;s+=`<br>From ${W.N[f]}: `+['a','b','c'].map(l=>{const t=R[l].filter(([x])=>x===f).map(([,y])=>W.N[y]);return`${l} → ${t.length?t.join(' or '):'nothing'}`}).join(', ')+'.'}
+    $('#ltsOut').innerHTML=s;
+  }
+  const go=()=>{let hl=0;if(W.S.focus>=0){const R=W.rel();Object.values(R).forEach(ps=>ps.forEach(([x,y])=>{if(x===W.S.focus)hl|=1<<y}))}W.draw(hl,W.S.focus);out()};
+  clickNodes($('#ltsSvg'),id=>{W.S.focus=+id;go()});
+  $('#ltsToggle').onclick=e=>{W.S.extra=!W.S.extra;e.target.textContent=W.S.extra?'Remove the extra a-arrow':'Add an a-arrow from w4 to w2';go()};
+  go();
+});
+safe('pdl',()=>{
+  const W=ltsWidget($('#pdlSvg'),{p:4});
+  $('#pdlStart').innerHTML=W.N.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
+  const CH=['a','a ; b','b ; a','a ∪ c','a*','(a ∪ b ∪ c)*','a ∩ c','p? ; b','(p? ; a) ∪ (~p? ; c)','(a ; b) ∪ c'];
+  $('#pdlChips').innerHTML=CH.map(c=>`<button class="chip" data-p="${esc(c)}">${esc(c)}</button>`).join('');
+  function parseP(s){
+    const t=[];let i=0;
+    while(i<s.length){const c=s[i];if(/\s/.test(c)){i++;continue}
+      if('abc'.includes(c)){t.push({k:'atom',n:c});i++;continue}
+      if(c===';'){t.push({k:';'});i++;continue}
+      if('∪+|U'.includes(c)){t.push({k:'u'});i++;continue}
+      if('∩&'.includes(c)){t.push({k:'n'});i++;continue}
+      if(c==='*'){t.push({k:'*'});i++;continue}
+      if(c==='('||c===')'){t.push({k:c});i++;continue}
+      const m=/^(¬|~|!)?\s*(p|⊤|T)\s*\?/.exec(s.slice(i));
+      if(m){t.push({k:'test',neg:!!m[1],top:m[2]!=='p'});i+=m[0].length;continue}
+      throw new Error('I do not recognise "'+c+'". Programs use a, b, c, ; ∪ ∩ * and tests like p?');}
+    let j=0;const pk=()=>t[j]&&t[j].k;
+    const U=()=>{let a=N();while(pk()==='u'){j++;a={t:'u',a,b:N()}}return a};
+    const N=()=>{let a=Q();while(pk()==='n'){j++;a={t:'n',a,b:Q()}}return a};
+    const Q=()=>{let a=St();while(pk()===';'){j++;a={t:';',a,b:St()}}return a};
+    const St=()=>{let a=A();while(pk()==='*'){j++;a={t:'*',a}}return a};
+    const A=()=>{const x=t[j];if(!x)throw new Error('The program stops too early.');
+      if(x.k==='atom'){j++;return{t:'atom',n:x.n}}if(x.k==='test'){j++;return{t:'test',neg:x.neg,top:x.top}}
+      if(x.k==='('){j++;const a=U();if(pk()!==')')throw new Error('Missing a closing bracket.');j++;return a}
+      throw new Error('Something is missing in the program.')};
+    if(!t.length)throw new Error('Type a program.');const r=U();if(j<t.length)throw new Error('Extra symbols at the end.');return r;
+  }
+  function relOf(p){
+    const n=4,R=W.rel();
+    switch(p.t){
+      case'atom':{const m=Array(n).fill(0);R[p.n].forEach(([x,y])=>m[x]|=1<<y);return m}
+      case'test':{const m=Array(n).fill(0);for(let i=0;i<n;i++){const v=p.top?1:(W.S.p>>i&1);if(p.neg?!v:v)m[i]=1<<i}return m}
+      case'u':{const a=relOf(p.a),b=relOf(p.b);return a.map((x,i)=>x|b[i])}
+      case'n':{const a=relOf(p.a),b=relOf(p.b);return a.map((x,i)=>x&b[i])}
+      case';':{const a=relOf(p.a),b=relOf(p.b);return a.map(x=>bits(x,n).reduce((m,k)=>m|b[k],0))}
+      case'*':{const a=relOf(p.a);const m=a.map((x,i)=>x|1<<i);let ch=true;while(ch){ch=false;for(let i=0;i<n;i++){const nx=bits(m[i],n).reduce((s,k)=>s|m[k],m[i]);if(nx!==m[i]){m[i]=nx;ch=true}}}return m}
+    }
+  }
+  function run(){
+    const txt=$('#pdlP').value;let p;
+    try{p=parseP(txt);$('#pdlErr').textContent=''}catch(e){$('#pdlErr').textContent=e.message;W.draw(0,W.S.start);return}
+    const m=relOf(p),s=W.S.start,ends=m[s],N=W.N;
+    W.draw(ends,s);
+    const pairs=[];m.forEach((x,i)=>bits(x,4).forEach(j=>pairs.push(`${N[i]}→${N[j]}`)));
+    const dia=(ends&W.S.p)!==0,box=(ends&~W.S.p&15)===0;
+    $('#pdlOut').innerHTML=`R<sub>π</sub> = {${pairs.join(', ')||' '}}<br>Runs from ${N[s]} can end at: <b>${esc(nm(bits(ends,4),N))}</b>.<br>`+
+      `<span class="m">⟨π⟩p</span> at ${N[s]}: <span class="${dia?'yes':'no'}">${dia?'true':'false'}</span> (${dia?'some end state has p':ends?'no end state has p':'there is no run at all'}). `+
+      `<span class="m">[π]p</span>: <span class="${box?'yes':'no'}">${box?'true':'false'}</span> (${!ends?'no runs, so true vacuously':box?'every end state has p':'some end state lacks p'}).`;
+  }
+  clickNodes($('#pdlSvg'),id=>{W.S.p^=1<<+id;run()});
+  $('#pdlStart').onchange=e=>{W.S.start=+e.target.value;run()};
+  $('#pdlP').addEventListener('input',run);
+  $('#pdlChips').onclick=e=>{const b=e.target.closest('[data-p]');if(b){$('#pdlP').value=b.dataset.p;run()}};
+  $('#pdlToggle').onclick=e=>{W.S.extra=!W.S.extra;e.target.textContent=W.S.extra?'Remove the extra a-arrow':'Add an a-arrow from w4 to w2';run()};
+  run();
+});
+
+/* ================= axioms table ================= */
+safe('axioms',()=>{
+  const AX=[['□φ → ◇φ','whatever is necessary is possible','D','serial: every point has a successor',1],
+    ['φ → ◇φ','whatever is, is possible','T','reflexive',2],
+    ['φ → □◇φ','whatever is, is necessarily possible','B','symmetric',3],
+    ['◇φ → □◇φ','whatever is possible is necessarily possible','5','Euclidean',null]];
+  $('#axTable').innerHTML=AX.map(a=>`<tr><td class="m">${esc(a[0])}</td><td>${esc(a[1])}</td><td>${esc(a[2])}: ${esc(a[3])}</td><td>${a[4]!=null?`<button class="btn" data-pre="${a[4]}">Try</button>`:''}</td></tr>`).join('');
+  $('#axTable').onclick=e=>{const b=e.target.closest('[data-pre]');if(b&&pgLoad){pgLoad(+b.dataset.pre);$('#play').scrollIntoView({behavior:RM?'auto':'smooth'})}};
+});
+
+/* ================= well-formed (L26) ================= */
+safe('wellformed',()=>{
+  const X=[['◇p',1,'◇ gets one input'],['⊕(p, q)',1,'⊕ gets two inputs'],['c',1,'c needs no input, so it stands alone like a letter'],['⊕(c, ◇p)',1,'two inputs, each itself a formula'],['⊕(p)',0,'⊕ needs 2 inputs, got 1'],['c(p)',0,'c needs 0 inputs, got 1'],['◇(p, q)',0,'◇ needs 1 input, got 2']];
+  $('#wfChips').innerHTML=X.map((x,i)=>`<button class="chip" data-w="${i}">${esc(x[0])}</button>`).join('');
+  $('#wfChips').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;const x=X[+b.dataset.w];$$('#wfChips .chip').forEach(c=>c.classList.toggle('on',c===b));
+    $('#wfOut').innerHTML=`<span class="m">${esc(x[0])}</span>: <span class="${x[1]?'yes':'no'}">${x[1]?'a formula':'not a formula'}</span>. ${esc(x[2])}.`};
+});
+
+/* ================= arrow logic (L26) ================= */
+safe('arrows',()=>{
+  const svg=$('#arrSvg'),X=v=>40+v*44,Y=120;
+  function draw(mode){
+    let h=`<defs><marker id="arM" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-ink"/></marker><marker id="arB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-blue"/></marker></defs>`;
+    h+=`<line x1="20" y1="${Y}" x2="500" y2="${Y}" stroke="var(--line)" stroke-width="2"/>`;
+    for(let v=0;v<=10;v++)h+=`<line x1="${X(v)}" y1="${Y-5}" x2="${X(v)}" y2="${Y+5}" stroke="var(--soft)"/><text x="${X(v)}" y="${Y+24}" text-anchor="middle" font-size="14">${v}</text>`;
+    const arc=(a,b,up,cls,lab,mk)=>{const mx=(X(a)+X(b))/2,hgt=up*Math.min(48,14+Math.abs(b-a)*6);const yv=up<0?Y+10:Y-4;return`<path class="edge ${cls} fresh" pathLength="1" d="M${X(a)},${yv} Q${mx},${yv-hgt*1.6} ${X(b)},${yv}" marker-end="url(#${mk})"/><text class="elab" x="${mx}" y="${up<0?yv-hgt*.8+18:yv-hgt*.8-8}" text-anchor="middle">${lab}</text>`};
+    if(mode==='comp'){h+=arc(2,9,1.9,'','x = (2, 9)','arM')+arc(2,5,.8,'blue','y = (2, 5)','arB')+arc(5,9,.8,'blue','z = (5, 9)','arB');
+      $('#arrOut').innerHTML='Points are arrows. <span class="m">x ⊨ φ ∘ ψ</span> iff x can be split at a middle point: x = (2, 9) is y = (2, 5) followed by z = (5, 9), with <span class="m">y ⊨ φ</span> and <span class="m">z ⊨ ψ</span>. Binary operator, so a ternary relation: Cxyz.'}
+    if(mode==='conv'){h+=arc(2,7,1.7,'','x = (2, 7)','arM')+arc(7,2,-.9,'blue','reversed: (7, 2)','arB');
+      $('#arrOut').innerHTML='<span class="m">x ⊨ ⊗φ</span> iff the reversed arrow (7, 2) satisfies φ. Unary operator, binary relation.'}
+    if(mode==='id'){h+=`<path class="edge fresh" pathLength="1" d="M${X(5)-6},${Y-6} C${X(5)-40},${Y-70} ${X(5)+40},${Y-70} ${X(5)+6},${Y-6}" marker-end="url(#arM)"/><text class="elab" x="${X(5)}" y="${Y-62}" text-anchor="middle">(5, 5)</text>`;
+      $('#arrOut').innerHTML='<span class="m">x ⊨ 1′</span> iff x goes nowhere: x = (5, 5). Nullary operator: true or false is decided by the frame alone, not by V.'}
+    svg.innerHTML=h;
+  }
+  buttonsGroup('[data-arr]','arr',draw);draw('comp');
+});
+
+/* ================= temporal (L26) ================= */
+safe('temporal',()=>{
+  const svg=$('#tmSvg'),X=i=>30+i*50,Y=95;let p=new Set([2,7,8]),t=4,op='F';
+  function draw(){
+    const fut=[...Array(12).keys()].filter(i=>i>t),past=[...Array(12).keys()].filter(i=>i<t);
+    const inF=op==='F'||op==='G',dom=inF?fut:past;
+    const good=dom.filter(i=>p.has(i)),bad=dom.filter(i=>!p.has(i));
+    let val,wit;
+    if(op==='F'||op==='P'){val=good.length>0;wit=val?(op==='F'?good[0]:good[good.length-1]):-1}else{val=bad.length===0;wit=val?-1:(op==='G'?bad[0]:bad[bad.length-1])}
+    const x1=inF?X(t)+14:16,x2=inF?604:X(t)-14;
+    let h=`<rect x="${Math.min(x1,x2)}" y="40" width="${Math.max(0,Math.abs(x2-x1))}" height="80" rx="12" fill="color-mix(in srgb, var(--blue) 12%, transparent)" class="pop" style="transform-origin:${X(t)}px 80px"/>`;
+    h+=`<line x1="12" y1="${Y}" x2="608" y2="${Y}" stroke="var(--ink)" stroke-width="2"/>`;
+    h+=`<text x="${inF?600:20}" y="34" text-anchor="${inF?'end':'start'}" style="font:700 20px Caveat,cursive;fill:var(--blue)">${inF?'future of t: F and G look here':'past of t: P and H look here'}</text>`;
+    for(let i=0;i<12;i++){const on=p.has(i);h+=`<g class="node ${on?'hl':''} ${i===t?'tok':''} ${i===wit?'bad':''}" data-id="${i}" transform="translate(${X(i)},${Y})" tabindex="0" role="button" aria-label="time ${i}"><circle r="16"/><text class="nlab" y="5">${i}</text></g>`;
+      if(on)h+=`<text x="${X(i)}" y="${Y+36}" text-anchor="middle" style="font:14px var(--math)">p</text>`}
+    h+=`<text x="${X(t)}" y="${Y+56}" text-anchor="middle" style="font:700 20px Caveat,cursive;fill:var(--blue)">t</text>`;
+    svg.innerHTML=h;
+    const name={F:'F p: p at some later time',P:'P p: p at some earlier time',G:'G p: p at every later time',H:'H p: p at every earlier time'}[op];
+    const ffp=fut.some(s=>[...p].some(u=>u>s)),fp=fut.some(s=>p.has(s));
+    let why;
+    if(op==='F'||op==='P')why=val?`p holds at ${wit} (red ring)`:dom.length?`no ${inF?'later':'earlier'} time has p`:`there is no ${inF?'later':'earlier'} time at all`;
+    else why=val?(dom.length?`every ${inF?'later':'earlier'} time has p`:`no ${inF?'later':'earlier'} times, so it holds vacuously`):`p fails at ${wit} (red ring)`;
+    $('#tmOut').innerHTML=`At t = ${t}, ${esc(name)} is <span class="${val?'yes':'no'}">${val?'true':'false'}</span>: ${esc(why)}.<br>Here <span class="m">Fp → FFp</span> at t is ${!fp||ffp?'<span class="yes">true</span>':'<span class="no">false</span>: p is next, then nothing'}.`;
+  }
+  svg.addEventListener('click',e=>{const g=e.target.closest('.node');if(!g)return;const i=+g.dataset.id;p.has(i)?p.delete(i):p.add(i);draw()});
+  svg.addEventListener('keydown',e=>{if(e.key==='Enter'){const g=e.target.closest('.node');if(g){const i=+g.dataset.id;p.has(i)?p.delete(i):p.add(i);draw()}}});
+  $('#tmT').oninput=e=>{t=+e.target.value;$('#tmTv').textContent=t;draw()};
+  buttonsGroup('[data-tm]','tm',o=>{op=o;draw()});$$('[data-tm]')[0].classList.add('on');
+  $('#tmPre').onclick=()=>{p=new Set([1]);t=0;$('#tmT').value=0;$('#tmTv').textContent=0;op='F';$$('[data-tm]').forEach(b=>b.classList.toggle('on',b.dataset.tm==='F'));draw()};
+  draw();
+});
+
+/* ================= substitution ================= */
+safe('subst',()=>{
+  const COL={p:'var(--blue)',q:'var(--red)',r:'var(--gold)',s:'var(--soft)'};
+  function upd(){
+    try{
+      const psi=parse($('#sbPsi').value),sg={p:parse($('#sbP').value),q:parse($('#sbQ').value),r:parse($('#sbR').value),s:{t:'var',n:'s'}};
+      const leaf=l=>`<span style="color:${COL[l]};font-weight:700">${esc(show(sg[l],6))}</span>`;
+      const raw=show(psi,0,l=>`\u0001${l}\u0002`);
+      const html=esc(raw).replace(/\u0001([pqrs])\u0002/g,(m,l)=>leaf(l));
+      $('#sbOut').innerHTML=`<span style="color:var(--soft);font-size:15px">ψ<sup>σ</sup> =</span> ${html}<br><span style="font-size:14px;color:var(--soft)">Each colour is the formula that replaced one letter. Letters inside σ(p) are not replaced again.</span>`;
+    }catch(e){$('#sbOut').innerHTML=`<span class="no">${esc(e.message)}</span>`}
+  }
+  function match(pt,tg,map){
+    if(pt.t==='var'){const s=show(tg);if(map[pt.n]!==undefined&&map[pt.n]!==s)return`${pt.n} would have to become both ${map[pt.n]} and ${s}`;map[pt.n]=s;return null}
+    if(pt.t!==tg.t)return`ψ has ${show(pt)} where χ has ${show(tg)}`;
+    for(const k of['a','b'])if(pt[k]){const r=match(pt[k],tg[k],map);if(r)return r}
+    return null;
+  }
+  function inst(){
+    try{const a=parse($('#inPsi').value),b=parse($('#inChi').value),map={},r=match(a,b,map);
+      $('#inOut').innerHTML=r?`<span class="no">No.</span> ${esc(r)}. One letter is always replaced by the same formula everywhere.`:`<span class="yes">Yes.</span> Take ${Object.entries(map).map(([k,v])=>`σ(${k}) = ${esc(v)}`).join(', ')}.`}
+    catch(e){$('#inOut').innerHTML=`<span class="no">${esc(e.message)}</span>`}
+  }
+  ['#sbPsi','#sbP','#sbQ','#sbR'].forEach(s=>$(s).addEventListener('input',upd));
+  ['#inPsi','#inChi'].forEach(s=>$(s).addEventListener('input',inst));upd();inst();
+});
+
+/* ================= arity n+1 (L27) ================= */
+safe('arity',()=>{
+  function upd(n){
+    const args=Array.from({length:n},(_,i)=>`φ${'₁₂₃'[i]}`),vs=Array.from({length:n},(_,i)=>`v${'₁₂₃'[i]}`);
+    $('#arShape').textContent=n===0?'Δ  (no inputs: it stands alone)':`Δ(${args.join(', ')})`;
+    $('#arTuple').innerHTML=`<div class="slot here pop">w<small>where you stand</small></div>`+vs.map((v,i)=>`<div class="slot pop" style="animation-delay:${(i+1)*.15}s">${v}<small>checks ${args[i]}</small></div>`).join('');
+    $('#arClause').innerHTML=n===0?'Relation of arity 1: just a set of points. <span class="m">w ⊨ Δ</span> iff <span class="m">w ∈ R<sub>Δ</sub></span>.':
+      `Relation of arity ${n+1}: a set of ${['','pairs','triples','quadruples'][n]}. <span class="m">w ⊨ Δ(${args.join(', ')})</span> iff some ${n===1?'v₁':'tuple'} with <span class="m">R<sub>Δ</sub> w ${vs.join(' ')}</span> has ${args.map((a,i)=>`${vs[i]} ⊨ ${a}`).join(', ')}.`;
+  }
+  buttonsGroup('[data-ar]','ar',a=>upd(+a));upd(1);
+});
+safe('nabla',()=>stepper($('#nbSteps'),$('#nbBar')));
+
+/* ================= ex2 static (L27) ================= */
+safe('ex2',()=>{
+  const svg=$('#ex2Svg'),P={v:[90,50],w:[330,50],u:[90,180],s:[330,180]};
+  let h=`<polygon points="${P.u} ${P.v} ${P.w}" fill="color-mix(in srgb,var(--hl) 35%,transparent)" stroke="var(--ink)" stroke-width="2.2"/>`;
+  h+=`<polygon points="${P.u} ${P.v} ${P.w} ${P.s}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="7 6"/>`;
+  h+=`<text x="150" y="112" style="font:700 19px Caveat,cursive;fill:var(--ink)">R<tspan baseline-shift="sub" font-size="14">Δ</tspan>: (u, v, w)</text><text x="200" y="210" style="font:700 19px Caveat,cursive;fill:var(--blue)">S: (u, v, w, s)</text>`;
+  const L={u:'',v:'p₀',w:'p₁',s:'p₂'};
+  Object.entries(P).forEach(([k,[x,y]])=>h+=`<g class="node ${k==='u'?'tok':''}" transform="translate(${x},${y})"><circle r="24"/><text class="nlab" y="${L[k]?-3:5}">${k}</text>${L[k]?`<text class="ntag" y="14">${L[k]}</text>`:''}</g>`);
+  svg.innerHTML=h;
+});
+
+/* ================= bidirectional (L27) ================= */
+safe('bidir',()=>{
+  let broken=false;
+  function draw(){
+    const N=[{id:'0',x:70,y:75,label:'1',tags:['q']},{id:'1',x:210,y:75,label:'2'},{id:'2',x:350,y:75,label:'3'}];
+    const E=[{a:'0',b:'1',label:'R',bend:16},{a:'1',b:'2',label:'R',bend:16}];
+    if(!broken)E.push({a:'1',b:'0',label:'R˘',color:'blue',bend:16},{a:'2',b:'1',label:'R˘',color:'blue',bend:16});
+    N[1].cls=broken?'bad':'hl';
+    drawGraph($('#biSvg'),{nodes:N,edges:E},{r:22});
+    $('#biOut').innerHTML=broken?'The past relation R<sub>P</sub> is empty. Then <span class="m">Pq</span> is <span class="no">false</span> at 2, even though the future relation R<sub>F</sub> says 1 is in the past of 2. Past and future disagree, which is why we only use frames (T, R, R˘).':
+      'The past relation R˘ (blue) is the future relation R (black) reversed. So 1 is in the past of 2 exactly because 2 is in the future of 1, and <span class="m">Pq</span> is <span class="yes">true</span> at 2.';
+  }
+  $('#biToggle').onclick=e=>{broken=!broken;e.target.textContent=broken?'Repair it: past = converse of future':'Break it: make the past relation empty';draw()};draw();
+});
+
+/* ================= ladder (L28) ================= */
+safe('ladder',()=>{
+  const LV=[['⊨ φ','valid','for all frames, all valuations, all points'],['F ⊨ φ','valid on a class F','for all frames in F, all valuations, all points'],['𝔉 ⊨ φ','valid in a frame','for all valuations, all points'],['𝔉, w ⊨ φ','valid at a point of a frame','for all valuations, at w'],['M ⊨ φ','globally true in a model','V fixed, all points'],['M, w ⊨ φ','true at a point','V fixed, w fixed: nothing quantified']];
+  let h='';LV.slice().reverse().forEach((l,i)=>{h=`<div class="lv" data-l="${LV.length-1-i}" tabindex="0" role="button"><b>${esc(l[0])}</b> ${esc(l[1])}<span>${esc(l[2])}</span>${h}</div>`});
+  $('#ladder').innerHTML=h;
+  const say=['Strongest claim. Example: p → p, or □(p → q) → (□p → □q).','Example: □p → p is valid on the class of reflexive frames.','Example: on a single point with no arrows, □p is valid but p is not (take V(p) = ∅).','Fix the point, let the valuation vary.','One valuation that happens to make φ true everywhere. Weaker than validity: V(p) = {w} makes p globally true, but p is not valid.','Just a truth value: the playground at the top computes this.'];
+  $('#ladder').addEventListener('click',e=>{const b=e.target.closest('.lv');if(!b)return;e.stopPropagation();$$('#ladder .lv').forEach(x=>x.classList.toggle('on',x===b));$('#ladOut').textContent=say[+b.dataset.l]});
+  $('#ladder').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=e.target.closest('.lv');if(b)b.click()}});
+  $('#ladOut').textContent='The outer box says the most: it puts every inner one under a "for all".';
+});
+
+/* ================= R_a ⊆ R_b (L28) ================= */
+safe('ab',()=>{
+  const svg=$('#abSvg');let bad=null;
+  function upd(){
+    const a=[],b=[];if($('#abA1').checked)a.push([0,1]);if($('#abA2').checked)a.push([1,1]);if($('#abB1').checked)b.push([0,1]);if($('#abB2').checked)b.push([1,1]);
+    const sub=a.every(([x,y])=>b.some(([u,v])=>u===x&&v===y));
+    let ce=null;
+    for(let V=0;V<4&&!ce;V++)for(let w=0;w<2&&!ce;w++){const L=a.some(([x,y])=>x===w&&(V>>y&1)),R=b.some(([x,y])=>x===w&&(V>>y&1));if(L&&!R)ce={V,w}}
+    const nodes=[{id:'0',x:90,y:110,label:'w',loop:180},{id:'1',x:320,y:110,label:'u',loop:0}];
+    if(ce){nodes.forEach((n,i)=>{if(ce.V>>i&1){n.tags=['p'];n.cls='hl'}if(ce.w===i)n.cls=(n.cls||'')+' bad'})}
+    const E=[...a.map(([x,y])=>({a:String(x),b:String(y),label:'a',bend:x===y?0:-22,shift:x===y?-28:0})),...b.map(([x,y])=>({a:String(x),b:String(y),label:'b',color:'blue',bend:x===y?0:22,shift:x===y?28:0}))];
+    drawGraph(svg,{nodes,edges:E},{cx:205,cy:110});
+    $('#abOut').innerHTML=`R<sub>a</sub> = {${a.map(([x,y])=>['w','u'][x]+'→'+['w','u'][y]).join(', ')}}, R<sub>b</sub> = {${b.map(([x,y])=>['w','u'][x]+'→'+['w','u'][y]).join(', ')}}. R<sub>a</sub> ⊆ R<sub>b</sub>: <span class="${sub?'yes':'no'}">${sub?'yes':'no'}</span>.<br>`+
+      (ce?`<span class="no">Not valid.</span> Counterexample V(p) = {${['w','u'].filter((_,i)=>ce.V>>i&1).join(', ')}}: at ${['w','u'][ce.w]}, ⟨a⟩p is true but ⟨b⟩p is false.`:`<span class="yes">Valid on this frame</span> (checked all 4 valuations at both points).`);
+  }
+  ['#abA1','#abA2','#abB1','#abB2'].forEach(s=>$(s).onchange=upd);upd();
+  stepper($('#abSteps'),$('#abBar'));
+});
+
+/* ================= density (L28) ================= */
+safe('density',()=>{
+  const svg=$('#denSvg'),X=v=>40+v*520;let mode='Q',pts=[];
+  const fr=k=>`1/${2**k}`;
+  function draw(msg){
+    let h=`<line x1="20" y1="80" x2="580" y2="80" stroke="var(--ink)" stroke-width="2"/>`;
+    h+=`<g class="node tok" transform="translate(${X(0)},80)"><circle r="18"/><text class="nlab" y="5">t</text></g><g class="node hl" transform="translate(${X(1)},80)"><circle r="18"/><text class="nlab" y="5">t′</text></g>`;
+    h+=`<text x="${X(0)}" y="125" text-anchor="middle" font-size="14">0</text><text x="${X(1)}" y="125" text-anchor="middle" font-size="14">1</text><text x="${X(1)}" y="40" text-anchor="middle" style="font:14px var(--math)">p</text>`;
+    pts.forEach((k,i)=>{const v=1/2**k;h+=`<g class="node pop" transform="translate(${X(v)},80)"><circle r="${Math.max(6,14-k*2)}"/></g>`;if(k<=4)h+=`<text x="${X(v)}" y="${i%2?125:42}" text-anchor="middle" font-size="14">${fr(k)}</text>`});
+    if(mode==='N'&&msg)h+=`<text x="${X(.5)}" y="58" text-anchor="middle" style="font:700 22px Caveat,cursive;fill:var(--red)">nothing here in ℕ</text>`;
+    svg.innerHTML=h;
+  }
+  function go(){
+    if(mode==='N'){draw(true);$('#denOut').innerHTML='<span class="no">No point between 0 and 1.</span> With p only at 1: <span class="m">0 ⊨ Fp</span> but <span class="m">0 ⊭ FFp</span>, since the only later point with something later is beyond 1 where p is false.';return}
+    const k=pts.length+1;if(k>6){$('#denOut').innerHTML='It never stops: there is always another midpoint. That is density.';return}
+    pts.push(k);draw();
+    $('#denOut').innerHTML=`Midpoint s = ${fr(k)}, between t and ${k===1?'t′':fr(k-1)}. So <span class="m">s ⊨ Fp</span> (t′ is later and has p) and <span class="m">t ⊨ FFp</span> (s is later and has Fp).`;
+  }
+  buttonsGroup('[data-den]','den',m=>{mode=m;pts=[];draw();$('#denOut').textContent=m==='Q'?'Press the button to look for a point between t and t′.':'In ℕ, t = 0 and t′ = 1 are neighbours.'});
+  $('#denGo').onclick=go;$('#denReset').onclick=()=>{pts=[];draw();$('#denOut').textContent='Reset.'};
+  draw();$('#denOut').textContent='Press the button to look for a point between t and t′.';
+});
+safe('toGen',()=>{$('#toGen').onclick=()=>{if(pgLoad){pgLoad(6);$('#play').scrollIntoView({behavior:RM?'auto':'smooth'});$('#pgVOut').textContent='Now press "Check validity" with each choice: every subset finds a counterexample, the general frame (A = {∅, W}) does not.'}}});
+
+/* ================= McKinsey (L29) ================= */
+safe('mckinsey',()=>{
+  const svg=$('#mkSvg'),X=i=>18+i*25.5;
+  function upd(){
+    const rule=$('#mkRule').value,K=+$('#mkK').value;$('#mkKv').textContent=K;$('#mkKBox').style.display=rule==='from'?'':'none';
+    const inP=i=>rule==='even'?i%2===0:rule==='from'?i>=K:rule==='fin'?[3,7,8].includes(i):false;
+    let h=`<line x1="6" y1="60" x2="634" y2="60" stroke="var(--ink)" stroke-width="2"/>`;
+    for(let i=0;i<25;i++)h+=`<g class="node ${inP(i)?'hl':''}" transform="translate(${X(i)},60)"><circle r="10"/></g>`+(i%2===0||i<10?`<text x="${X(i)}" y="96" text-anchor="middle" font-size="13">${i}</text>`:'');
+    h+=`<text x="632" y="30" text-anchor="end" style="font:700 19px Caveat,cursive;fill:var(--soft)">and so on forever →</text>`;
+    if(rule==='from')h+=`<text x="${X(K)}" y="30" text-anchor="middle" style="font:700 19px Caveat,cursive;fill:var(--blue)">K</text>`;
+    svg.innerHTML=h;
+    const inf=rule==='even'||rule==='from',cof=rule==='from',inA=rule!=='even';
+    const bd=inf,db=cof,impl=!bd||db;
+    $('#mkChecks').innerHTML=[
+      [bd,'□◇p at 0',bd?'after every point p comes back':'after some point p never comes back'],
+      [db,'◇□p at 0',db?`from ${Math.max(1,K)} on, p holds forever`:'there is no point after which p always holds'],
+      [inA,'V(p) is in A (finite or cofinite)',rule==='even'?'infinite, and the odds are infinitely many missing points':cof?'cofinite: only 0 to K−1 can be missing':'finite']
+    ].map(([o,n,w])=>`<li class="${o?'':'no'}"><span><span class="m">${esc(n)}</span><small>${esc(w)}</small></span></li>`).join('');
+    $('#mkOut').innerHTML=`<span class="m">□◇p → ◇□p</span> at 0: <span class="${impl?'yes':'no'}">${impl?'true':'false'}</span>. `+(impl?(inA?'This valuation is allowed in the general frame, and the formula survives.':''):'This valuation is a counterexample on the ordinary frame (ℕ, <). It is not in A, so the general frame never sees it.');
+  }
+  $('#mkRule').onchange=upd;$('#mkK').oninput=upd;upd();
+});
+
+/* ================= modal equivalence (L29) ================= */
+safe('equiv',()=>{
+  const svg=$('#eqSvg');let v2p=true;
+  const CH=['◇p','□p','◇◇⊤','□⊥','◇¬p','□◇⊤'];
+  $('#eqChips').innerHTML=CH.map(c=>`<button class="chip" data-f="${esc(c)}">${esc(c)}</button>`).join('');
+  function upd(){
+    const M={n:2,succ:[2,0],V:{p:2}},N={n:3,succ:[6,0,0],V:{p:v2p?6:2}};
+    let f=null,err='';try{f=parse($('#eqF').value)}catch(e){err=e.message}
+    const a=f?evalM(f,M)&1:0,b=f?evalM(f,N)&1:0;
+    const nodes=[{id:'w',x:70,y:105,label:'w',cls:f&&a?'hl':''},{id:'v',x:200,y:105,label:'v',tags:['p']},
+      {id:'w2',x:330,y:105,label:'w′',cls:f&&b?'hl':''},{id:'v1',x:460,y:45,label:'v₁',tags:['p']},{id:'v2',x:460,y:165,label:'v₂',tags:[v2p?'p':'¬p'],cls:v2p?'':'bad'}];
+    drawGraph(svg,{nodes,edges:[{a:'w',b:'v'},{a:'w2',b:'v1'},{a:'w2',b:'v2'}]},{cx:265,cy:105,r:24});
+    $('#eqOut').innerHTML=err?`<span class="no">${esc(err)}</span>`:`At w: <span class="${a?'yes':'no'}">${a?'true':'false'}</span>. At w′: <span class="${b?'yes':'no'}">${b?'true':'false'}</span>. `+(a===b?(v2p?'Same answer. Try any formula: none can separate them.':'Same answer for this one, but try □p.'):'<b>Different!</b> So w and w′ are not modally equivalent any more.');
+  }
+  $('#eqF').addEventListener('input',upd);$('#eqChips').onclick=e=>{const b=e.target.closest('[data-f]');if(b){$('#eqF').value=b.dataset.f;upd()}};
+  $('#eqToggle').onclick=e=>{v2p=!v2p;e.target.textContent=v2p?'Make p false at v₂':'Make p true at v₂ again';upd()};upd();
+});
+
+/* ================= disjoint union (L29) ================= */
+safe('dunion',()=>{
+  const svg=$('#duSvg');let together=false,cheat=false;
+  function draw(){
+    const dx=together?70:0;
+    const nodes=[{id:'a',x:60+dx,y:105,label:'a',cls:''},{id:'b',x:180+dx,y:105,label:'b',tags:['p']},{id:'c',x:470-dx,y:105,label:'c',tags:['p'],loop:-90}];
+    const E=[{a:'a',b:'b'},{a:'c',b:'c'}];if(cheat)E.push({a:'a',b:'c',color:'red',bend:-30,cls:'fresh'});
+    const M1={n:2,succ:[2,0],V:{p:2}};const U={n:3,succ:[cheat?6:2,0,4],V:{p:6}};
+    const f=parse('◇◇p'),v1=evalM(f,M1)&1,v2=evalM(f,U)&1;
+    if(v2)nodes[0].cls='hl';if(cheat)nodes[0].cls+=' bad';
+    const box=together?`<rect x="70" y="18" width="460" height="164" rx="18" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="8 6" class="pop"/><text x="300" y="44" text-anchor="middle" style="font:700 21px Caveat,cursive;fill:var(--blue)">M₁ ⊎ M₂</text>`:`<text x="120" y="40" text-anchor="middle" style="font:700 21px Caveat,cursive;fill:var(--soft)">M₁</text><text x="470" y="40" text-anchor="middle" style="font:700 21px Caveat,cursive;fill:var(--soft)">M₂</text>`;
+    drawGraph(svg,{nodes,edges:E},{under:box,cx:300,cy:105,r:22});
+    $('#duOut').innerHTML=`<span class="m">◇◇p</span> at a in M₁: <span class="${v1?'yes':'no'}">${v1?'true':'false'}</span>. In ${cheat?'the cheated model':together?'M₁ ⊎ M₂':'the union (press the button)'}: <span class="${v2?'yes':'no'}">${v2?'true':'false'}</span>. `+(cheat?'The arrow a → c joins the two parts, so this is no longer a disjoint union, and truth at a changed.':'No arrows join the parts, so a cannot see M₂ and nothing changes.');
+  }
+  $('#duGo').onclick=e=>{together=!together;e.target.textContent=together?'Pull them apart':'Put them together';draw()};
+  $('#duBreak').onclick=e=>{cheat=!cheat;e.target.textContent=cheat?'Remove the cheating arrow':'Cheat: add an arrow a → c';draw()};draw();
+});
+
+/* ================= generated submodel (L29) ================= */
+safe('gensub',()=>{
+  const svg=$('#gsSvg');const P=[[60,80],[180,80],[300,80],[420,80],[180,170]];const E=[[0,1],[1,2],[2,3],[4,2]];
+  let keep=31,cut=false,busy=false;
+  function draw(mark=-1){
+    const nodes=P.map((xy,i)=>({id:String(i),x:xy[0],y:xy[1],label:String(i),tags:i===3?['p']:[],cls:[(keep>>i&1)?'':'dim',i===mark?'tok':'',cut&&i===2?'bad':''].join(' ')}));
+    const edges=E.map(([a,b])=>({a:String(a),b:String(b),cls:(keep>>a&1)&&(keep>>b&1)?'':'ghost'}));
+    drawGraph(svg,{nodes,edges},{click:true,r:22,cx:250,cy:110});
+  }
+  clickNodes(svg,async id=>{
+    if(busy)return;busy=true;cut=false;const s=+id;keep=1<<s;draw(s);let frontier=[s],layer=0;
+    while(frontier.length){const nx=[];frontier.forEach(x=>E.forEach(([a,b])=>{if(a===x&&!(keep>>b&1)){keep|=1<<b;nx.push(b)}}));if(!nx.length)break;layer++;await wait(500);draw(s);frontier=nx}
+    const ids=bits(keep,5);
+    $('#gsOut').innerHTML=`Submodel generated by {${s}}: <b>{${ids.join(', ')}}</b>, everything reachable from ${s}. It is closed: no arrow leaves it. Truth at its points is unchanged, e.g. <span class="m">◇p</span> at ${s} is ${evalM(parse('◇p'),{n:5,succ:[2,4,8,0,4],V:{p:8}})>>s&1?'true':'false'} in both.`;busy=false});
+  $('#gsCut').onclick=()=>{keep=6;cut=true;draw();$('#gsOut').innerHTML='Submodel on {1, 2}: <span class="no">not generated</span>, because 2 → 3 but 3 was thrown away. In M, <span class="m">2 ⊨ ◇p</span>; in the cut, 2 has no successor, so <span class="m">2 ⊭ ◇p</span>. Truth changed.'};
+  $('#gsReset').onclick=()=>{keep=31;cut=false;draw();$('#gsOut').textContent='The whole model. Click a point to grow the submodel it generates.'};
+  draw();$('#gsOut').textContent='The whole model. Click a point to grow the submodel it generates.';
+});
+
+/* ================= MORPHISM LAB (L30) ================= */
+const SRC={names:['0','1','2','3'],pos:[[90,110],[220,110],[220,240],[90,240]],E:[[0,1],[1,2],[2,3],[3,0]],P:[0,2]};
+const TG={
+  hom:{names:['e','o'],pos:[[470,110],[470,240]],E:[[0,1],[1,0],[0,0]],P:[0,1],Z:[[0,0],[1,1],[2,0],[3,1]],loops:[0],
+    say:'Target: e ⇄ o with an extra loop at e, and p true at both. f sends even points to e and odd points to o. Letters and arrows are copied forward, so it is a homomorphism. But o has p while 1 does not, and e has an extra loop.'},
+  emb:{names:['a','b','c','d','x'],pos:[[410,110],[540,110],[540,240],[410,240],[470,32]],E:[[0,1],[1,2],[2,3],[3,0],[0,4]],P:[0,2],Z:[[0,0],[1,1],[2,2],[3,3]],
+    say:'Target: the same 4-cycle a → b → c → d → a plus an extra dead-end point x with a → x. f is 0↦a, 1↦b, 2↦c, 3↦d. Every arrow among image points matches exactly (strong) and f is injective, so it is an embedding. But x is never hit.'},
+  iso:{names:['a','b','c','d'],pos:[[410,110],[540,110],[540,240],[410,240]],E:[[0,1],[1,2],[2,3],[3,0]],P:[0,2],Z:[[0,0],[1,1],[2,2],[3,3]],
+    say:'Target: the same 4-cycle with renamed points. f is a bijection matching letters and arrows exactly: an isomorphism. Nothing can tell the models apart.'},
+  bm:{names:['e','o'],pos:[[470,110],[470,240]],E:[[0,1],[1,0]],P:[0],Z:[[0,0],[1,1],[2,0],[3,1]],
+    say:'Target: just e ⇄ o, p at e. f sends evens to e and odds to o (four points collapse onto two). Not strong: f(0) → f(3) is the arrow e → o, but 0 → 3 is not an arrow. Yet atoms, forth and back all hold, so it is a surjective bounded morphism.'},
+  bis:{names:['e₁','e₂','o'],pos:[[440,110],[600,110],[520,240]],E:[[0,2],[2,0],[1,2],[2,1]],P:[0,1],Z:[[0,0],[0,1],[2,0],[2,1],[1,2],[3,2]],
+    say:'Target: o has two successors e₁ and e₂ (both with p), and both lead back to o. Z relates 0 and 2 to both e₁ and e₂, and 1 and 3 to o. Z is a relation, not a function: 0 has two partners. No bounded morphism can do this (from 1, back would need two different successors), but Z is a bisimulation.'}
+};
+function mkModel(D){const n=D.names.length,succ=Array(n).fill(0);D.E.forEach(([a,b])=>succ[a]|=1<<b);return{n,succ,V:{p:D.P.reduce((m,x)=>m|1<<x,0)}}}
+function analyse(T,Z){
+  const S=SRC,ns=4,nt=T.names.length,M=mkModel(S),N=mkModel(T);
+  const inZ=(a,b)=>Z.some(([x,y])=>x===a&&y===b),partners=a=>Z.filter(([x])=>x===a).map(([,y])=>y);
+  const sN=S.names,tN=T.names,R=(m,a,b)=>m.succ[a]>>b&1,P=(m,a)=>m.V.p>>a&1;
+  const isFun=[0,1,2,3].every(a=>partners(a).length===1),f=a=>partners(a)[0];
+  const res={};
+  const fail=(k,msg)=>{if(!res[k])res[k]=msg};
+  if(!isFun){const a=[0,1,2,3].find(a=>partners(a).length!==1);fail('fun',`${sN[a]} has ${partners(a).length} partners`)}
+  // atoms
+  Z.forEach(([a,b])=>{if(P(M,a)&&!P(N,b))fail('atF',`p at ${sN[a]} but not at ${tN[b]}`);if(P(M,a)!==P(N,b))fail('atI',`${sN[a]} ${P(M,a)?'has':'lacks'} p, ${tN[b]} ${P(N,b)?'has':'lacks'} p`)});
+  // forth
+  Z.forEach(([a,b])=>{for(let u=0;u<ns;u++)if(R(M,a,u)){if(!Array.from({length:nt},(_,v)=>v).some(v=>R(N,b,v)&&inZ(u,v)))fail('forth',`${sN[a]} → ${sN[u]}, but ${tN[b]} has no matching successor`)}});
+  // back
+  Z.forEach(([a,b])=>{for(let v=0;v<nt;v++)if(R(N,b,v)){if(![0,1,2,3].some(u=>R(M,a,u)&&inZ(u,v)))fail('back',`${tN[b]} → ${tN[v]}, but no successor of ${sN[a]} is matched with ${tN[v]}`)}});
+  if(isFun){
+    for(let a=0;a<4;a++)for(let u=0;u<4;u++){if(R(M,a,u)&&!R(N,f(a),f(u)))fail('arF',`${sN[a]} → ${sN[u]} but not ${tN[f(a)]} → ${tN[f(u)]}`);if(R(M,a,u)!==R(N,f(a),f(u)))fail('arI',`${tN[f(a)]} → ${tN[f(u)]} ${R(N,f(a),f(u))?'is':'is not'} an arrow, but ${sN[a]} → ${sN[u]} ${R(M,a,u)?'is':'is not'}`)}
+    const img=new Set([0,1,2,3].map(f));
+    if(img.size<4){const a=[0,1,2,3].find(a=>[0,1,2,3].some(c=>c<a&&f(c)===f(a)));const c=[0,1,2,3].find(c=>c<a&&f(c)===f(a));fail('inj',`${sN[c]} and ${sN[a]} both go to ${tN[f(a)]}`)}
+    for(let v=0;v<nt;v++)if(!img.has(v))fail('sur',`${tN[v]} is never hit`);
+  }else['arF','arI','inj','sur'].forEach(k=>fail(k,'not a function'));
+  const ok=k=>!res[k];
+  const hom=ok('fun')&&ok('atF')&&ok('arF'),strong=ok('fun')&&ok('atI')&&ok('arI');
+  const kinds={Homomorphism:hom,'Strong homomorphism':strong,Embedding:strong&&ok('inj'),Isomorphism:strong&&ok('inj')&&ok('sur'),'Bounded morphism':ok('fun')&&ok('atI')&&ok('forth')&&ok('back'),Bisimulation:Z.length>0&&ok('atI')&&ok('forth')&&ok('back')};
+  // truth
+  const FS=['p','¬p','◇p','□p','◇□⊥','□◇p','◇◇p'].map(s=>[s,parse(s)]);
+  let preserved=true;
+  Z.forEach(([a,b])=>FS.forEach(([,g])=>{if((evalM(g,M)>>a&1)!==(evalM(g,N)>>b&1))preserved=false}));
+  return{res,ok,kinds,isFun,f,partners,M,N,FS,preserved,inZ};
+}
+safe('morph',()=>{
+  const svg=$('#morSvg');let cur='hom',pt=1,drop=false;
+  const Zof=k=>k==='bis'&&drop?TG.bis.Z.filter(([a,b])=>!(a===2&&b===0)):TG[k].Z;
+  function render(){
+    const T=TG[cur],Z=Zof(cur),A=analyse(T,Z);
+    const nodes=[...SRC.names.map((n,i)=>({id:'s'+i,x:SRC.pos[i][0],y:SRC.pos[i][1],label:n,tags:SRC.P.includes(i)?['p']:[],cls:i===pt?'tok':''})),
+      ...T.names.map((n,i)=>({id:'t'+i,x:T.pos[i][0],y:T.pos[i][1],label:n,tags:T.P.includes(i)?['p']:[],loop:(T.loops||[]).includes(i)?0:undefined,cls:A.partners(pt).includes(i)?'tok':''}))];
+    const edges=[...SRC.E.map(([a,b])=>({a:'s'+a,b:'s'+b})),...T.E.map(([a,b])=>({a:'t'+a,b:'t'+b,shift:0}))];
+    Z.forEach(([a,b],k)=>edges.push({a:'s'+a,b:'t'+b,cls:'map',color:'blue',bend:(a===2||a===3?-1:1)*(10+((a+b)%3)*6),noHead:false}));
+    const under=`<text x="155" y="292" text-anchor="middle" style="font:700 20px Caveat,cursive;fill:var(--soft)">source M (never changes)</text><text x="${cur==='bis'?520:480}" y="292" text-anchor="middle" style="font:700 20px Caveat,cursive;fill:var(--soft)">target M′</text><line x1="320" y1="20" x2="320" y2="270" stroke="var(--line)" stroke-dasharray="4 6"/>`;
+    drawGraph(svg,{nodes,edges},{under,cx:330,cy:175,r:22});
+    $('#morSay').textContent=T.say;
+    const r=A.res,L=(k,name,okText)=>`<li class="${r[k]?'no':''}"><span>${name}<small>${esc(r[k]||okText)}</small></span></li>`;
+    $('#morChecks').innerHTML=[
+      L('fun','It is a function (one partner each)','every point of M has exactly one partner'),
+      L('atF','Letters copied forward','wherever p is true in M, it is true at the partner'),
+      L('atI','Letters match exactly (iff)','each point and its partner agree on p'),
+      L('arF','Arrows copied forward','every arrow w → u gives f(w) → f(u)'),
+      L('arI','Arrows match exactly among images (strong)','w → u iff f(w) → f(u)'),
+      L('forth','Forth','every move in M can be copied in M′'),
+      L('back','Back','every move in M′ from a partner can be copied in M'),
+      L('inj','Injective','no two points share a partner'),
+      L('sur','Surjective','every point of M′ is hit')
+    ].join('');
+    $('#morExtra').innerHTML=cur==='bis'?`<label class="btn"><input type="checkbox" id="morDrop"${drop?' checked':''}> Remove the pair (2, e₁) from Z</label>`:'';
+    const dr=$('#morDrop');if(dr)dr.onchange=e=>{drop=e.target.checked;render()};
+    $('#morPts').innerHTML=SRC.names.map((n,i)=>`<button class="chip${i===pt?' on':''}" data-pt="${i}">${n}</button>`).join('');
+    const ps=A.partners(pt);
+    $('#morTruth').innerHTML=`<thead><tr><th>Formula</th><th class="c">at ${SRC.names[pt]} in M</th>${ps.map(b=>`<th class="c">at ${T.names[b]} in M′</th>`).join('')}<th class="c">Same?</th></tr></thead><tbody>`+
+      A.FS.map(([s,g])=>{const a=evalM(g,A.M)>>pt&1,bs=ps.map(b=>evalM(g,A.N)>>b&1),same=bs.every(x=>x===a);
+        return`<tr class="${same?'':'cur'}"><td class="m">${esc(s)}</td><td class="c">${a?'<span class="tick">true</span>':'false'}</td>${bs.map(x=>`<td class="c">${x?'<span class="tick">true</span>':'false'}</td>`).join('')}<td class="c">${same?'<span class="tick">✓</span>':'<span class="cross">✗ differs</span>'}</td></tr>`}).join('')+'</tbody>';
+  }
+  function grid(){
+    const keys=['hom','emb','iso','bm','bis'],lab={hom:'Homomorphism map',emb:'Embedding map',iso:'Isomorphism map',bm:'Bounded morphism map',bis:'Bisimulation relation'};
+    const cols=['Homomorphism','Strong homomorphism','Embedding','Isomorphism','Bounded morphism','Bisimulation'];
+    $('#morGrid').innerHTML=`<thead><tr><th>Map</th>${cols.map(c=>`<th class="c">${c}</th>`).join('')}<th class="c">Truth preserved</th></tr></thead><tbody>`+
+      keys.map(k=>{const A=analyse(TG[k],TG[k].Z);return`<tr class="${k===cur?'cur':''}"><td>${lab[k]}</td>${cols.map(c=>`<td class="c">${A.kinds[c]?'<span class="tick">✓</span>':'<span class="cross">✗</span>'}</td>`).join('')}<td class="c">${A.preserved?'<span class="tick">✓</span>':'<span class="cross">✗</span>'}</td></tr>`}).join('')+'</tbody>';
+  }
+  buttonsGroup('[data-mor]','mor',k=>{cur=k;drop=false;pt=k==='hom'?1:0;render();grid()});
+  $('#morPts').onclick=e=>{const b=e.target.closest('[data-pt]');if(b){pt=+b.dataset.pt;render()}};
+  render();grid();
+});
+
+/* ================= displacement (L30) ================= */
+safe('displace',()=>{
+  const svg=$('#dpSvg'),X=v=>40+(v+3)*42,Y=150;let conv=false;
+  function upd(){
+    const x0=+$('#dpX0').value,x1=+$('#dpX1').value,t=+$('#dpT').value;
+    $('#dpX0v').textContent=x0;$('#dpX1v').textContent=x1;$('#dpTv').textContent=t;
+    const m=x0+t,fx=x1-x0;
+    let h=`<defs><marker id="dpM" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-ink"/></marker><marker id="dpB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-blue"/></marker></defs>`;
+    h+=`<line x1="20" y1="${Y}" x2="620" y2="${Y}" stroke="var(--line)" stroke-width="2"/>`;
+    for(let v=-3;v<=10;v++)h+=`<line x1="${X(v)}" y1="${Y-5}" x2="${X(v)}" y2="${Y+5}" stroke="var(--soft)"/>`+(v%1===0?`<text x="${X(v)}" y="${Y+24}" text-anchor="middle" font-size="13">${v}</text>`:'');
+    const arc=(a,b,hgt,cls,mk,lab)=>a===b?`<path class="edge ${cls}" d="M${X(a)-6},${Y-6} C${X(a)-36},${Y-60} ${X(a)+36},${Y-60} ${X(a)+6},${Y-6}" pathLength="1" marker-end="url(#${mk})"/><text class="elab" x="${X(a)}" y="${Y-56}" text-anchor="middle">${lab}</text>`:`<path class="edge ${cls}" d="M${X(a)},${Y-4} Q${(X(a)+X(b))/2},${Y-4-hgt} ${X(b)},${Y-4}" pathLength="1" marker-end="url(#${mk})"/><text class="elab" x="${(X(a)+X(b))/2}" y="${Y-8-hgt/2}" text-anchor="middle">${lab}</text>`;
+    if(conv)h+=arc(x0,x1,110,'','dpM',`x = (${x0}, ${x1}), f = ${fx}`)+arc(x1,x0,-60,'blue','dpB',`reversed, f = ${-fx}`);
+    else{h+=arc(x0,x1,120,'','dpM',`x, f(x) = ${fx}`);if(m>=-3&&m<=9)h+=arc(x0,m,55,'blue','dpB',`y: ${t}`)+arc(m,x1,55,'blue','dpB',`z: ${x1-m}`)}
+    svg.innerHTML=h;
+    $('#dpOut').innerHTML=conv?`Converse: <span class="m">Rxy</span> with y = (${x1}, ${x0}). Then <span class="m">f(y) = ${x0} − ${x1} = ${-fx} = −f(x)</span>, which is <span class="m">R′f(x)f(y)</span>. Back: given t with f(x) = −t, take y = (x₁, x₀).`:
+      (m<-3||m>9?'Move the split point back onto the line.':`Composition: <span class="m">Cxyz</span> with y = (${x0}, ${m}), z = (${m}, ${x1}). <span class="m">f(y) + f(z) = ${t} + ${x1-m} = ${fx} = f(x)</span>, so <span class="m">C′f(x)f(y)f(z)</span>. Back: given f(x) = t + u, split at x₀ + t. Identity: f(x) = 0 iff x₀ = x₁.`);
+  }
+  ['#dpX0','#dpX1','#dpT'].forEach(s=>$(s).oninput=upd);
+  $('#dpConv').onclick=e=>{conv=!conv;e.target.textContent=conv?'Show composition':'Show the converse';upd()};upd();
+});
+
+/* ================= BISIMULATION (L31) + FO (L32) ================= */
+const BL={names:['1','2','3','4','5'],pos:[[50,150],[140,150],[230,150],[330,70],[330,230]],E:[[0,1],[1,2],[2,3],[2,4]],tags:[['p'],['q'],['p'],['q'],['q']]};
+const BR={names:['a','b','c','d','e'],pos:[[50,150],[140,70],[140,230],[240,150],[340,150]],E:[[0,1],[0,2],[1,3],[2,3],[3,4]],tags:[['p'],['q'],['q'],['p'],['q']]};
+const LZ=[[0,0],[1,1],[1,2],[2,3],[3,4],[4,4]];
+function drawB(svg,D,o={}){drawGraph(svg,{nodes:D.names.map((n,i)=>({id:String(i),x:D.pos[i][0],y:D.pos[i][1],label:n,tags:D.tags[i],cls:(o.cls&&o.cls[i])||''})),edges:D.E.map(([a,b])=>({a:String(a),b:String(b),color:o.gold&&o.gold.some(([x,y])=>x===a&&y===b)?'gold':'ink'}))},{r:24,cx:200,cy:150})}
+safe('bisim',()=>{
+  const Z=new Set(LZ.map(([a,b])=>a+','+b));let game=null;
+  const sL=a=>BL.E.filter(([x])=>x===a).map(([,y])=>y),sR=a=>BR.E.filter(([x])=>x===a).map(([,y])=>y);
+  const same=(a,b)=>BL.tags[a].join()===BR.tags[b].join();
+  $('#bsZ').innerHTML=`<thead><tr><th></th>${BR.names.map(n=>`<th>${n}</th>`).join('')}</tr></thead><tbody>`+BL.names.map((n,i)=>`<tr><th>${n}</th>${BR.names.map((m,j)=>`<td><label title="(${n}, ${m})"><input type="checkbox" data-z="${i},${j}" aria-label="pair ${n} ${m}"></label></td>`).join('')}</tr>`).join('')+'</tbody>';
+  function sync(){$$('#bsZ input').forEach(c=>c.checked=Z.has(c.dataset.z))}
+  function check(){
+    const out=[],badL=new Set(),badR=new Set();
+    if(!Z.size)out.push({ok:false,t:'Z must be nonempty'});
+    let at=null,fo=null,ba=null;
+    for(const k of Z){const[a,b]=k.split(',').map(Number);
+      if(!at&&!same(a,b))at=[a,b];
+      if(!fo)for(const u of sL(a))if(!sR(b).some(v=>Z.has(u+','+v))){fo=[a,b,u];break}
+      if(!ba)for(const v of sR(b))if(!sL(a).some(u=>Z.has(u+','+v))){ba=[a,b,v];break}}
+    out.push(at?{ok:false,t:'Atoms',w:`(${BL.names[at[0]]}, ${BR.names[at[1]]}) disagree on letters`}:{ok:true,t:'Atoms',w:'related points have the same letters'});
+    out.push(fo?{ok:false,t:'Forth',w:`(${BL.names[fo[0]]}, ${BR.names[fo[1]]}): ${BL.names[fo[0]]} → ${BL.names[fo[2]]}, but no successor of ${BR.names[fo[1]]} is related to ${BL.names[fo[2]]}`}:{ok:true,t:'Forth',w:'every move in M is matched'});
+    out.push(ba?{ok:false,t:'Back',w:`(${BL.names[ba[0]]}, ${BR.names[ba[1]]}): ${BR.names[ba[1]]} → ${BR.names[ba[2]]}, but no successor of ${BL.names[ba[0]]} is related to ${BR.names[ba[2]]}`}:{ok:true,t:'Back',w:'every move in M′ is matched'});
+    [at,fo,ba].forEach(x=>{if(x){badL.add(x[0]);badR.add(x[1])}});
+    const all=out.every(o=>o.ok);
+    out.push({ok:all,t:all?'Z is a bisimulation':'Z is not a bisimulation',w:all&&Z.has('0,0')?'so 1 ↔ a, and 1 and a satisfy exactly the same modal formulas':''});
+    $('#bsChecks').innerHTML=out.map(o=>`<li class="${o.ok?'':'no'}"><span>${esc(o.t)}${o.w?`<small>${esc(o.w)}</small>`:''}</span></li>`).join('');
+    return{badL,badR,all};
+  }
+  function draw(){const c=check(),cl=Array(5).fill(''),cr=Array(5).fill('');c.badL.forEach(i=>cl[i]='bad');c.badR.forEach(i=>cr[i]='bad');if(game){cl[game[0]]+=' tok';cr[game[1]]+=' tok'}drawB($('#bsL'),BL,{cls:cl});drawB($('#bsR'),BR,{cls:cr})}
+  $('#bsZ').addEventListener('change',e=>{const k=e.target.dataset.z;if(!k)return;e.target.checked?Z.add(k):Z.delete(k);draw()});
+  $('#bsLect').onclick=()=>{Z.clear();LZ.forEach(([a,b])=>Z.add(a+','+b));sync();draw()};
+  $('#bsClear').onclick=()=>{Z.clear();sync();draw()};
+  let turn=0;
+  function move(side){
+    if(!game){game=[0,0]}
+    const[l,r]=game;
+    if(side==='L'){const s=sL(l);if(!s.length){$('#bsGame').textContent=`${BL.names[l]} has no moves. Spoiler tries M′ instead, or restart.`;return}
+      const u=s[turn++%s.length],ans=sR(r).find(v=>Z.has(u+','+v));
+      if(ans===undefined){game=[u,r];draw();$('#bsGame').innerHTML=`Spoiler: ${BL.names[l]} → ${BL.names[u]}. <span class="no">Duplicator is stuck</span>: no successor of ${BR.names[r]} is related to ${BL.names[u]}. Forth fails.`;return}
+      game=[u,ans];draw();$('#bsGame').innerHTML=`Spoiler: ${BL.names[l]} → ${BL.names[u]}. Duplicator answers ${BR.names[r]} → ${BR.names[ans]}. Tokens now at (${BL.names[u]}, ${BR.names[ans]}), a pair in Z.`}
+    else{const s=sR(r);if(!s.length){$('#bsGame').textContent=`${BR.names[r]} has no moves. Restart to play again.`;return}
+      const v=s[turn++%s.length],ans=sL(l).find(u=>Z.has(u+','+v));
+      if(ans===undefined){game=[l,v];draw();$('#bsGame').innerHTML=`Spoiler: ${BR.names[r]} → ${BR.names[v]}. <span class="no">Duplicator is stuck</span>: no successor of ${BL.names[l]} is related to ${BR.names[v]}. Back fails.`;return}
+      game=[ans,v];draw();$('#bsGame').innerHTML=`Spoiler: ${BR.names[r]} → ${BR.names[v]}. Duplicator answers ${BL.names[l]} → ${BL.names[ans]}. Tokens now at (${BL.names[ans]}, ${BR.names[v]}).`}
+  }
+  $('#bsMoveL').onclick=()=>move('L');$('#bsMoveR').onclick=()=>move('R');
+  $('#bsRestart').onclick=()=>{game=[0,0];turn=0;draw();$('#bsGame').textContent='Tokens on 1 and a (blue rings). Make a move.'};
+  game=[0,0];sync();draw();$('#bsGame').textContent='Tokens on 1 and a (blue rings). Make a move.';
+  stepper($('#thSteps'),$('#thBar'));
+});
+safe('fo',()=>{
+  drawB($('#foL'),BL);drawB($('#foR'),BR);let on=false;
+  $('#foGo').onclick=e=>{on=!on;
+    if(on){drawB($('#foL'),BL,{cls:['bad','','','','']});drawB($('#foR'),BR,{cls:['hl','hl','hl','hl',''],gold:[[0,1],[0,2],[1,3],[2,3]]});
+      $('#foOut').innerHTML='At a: y₁ = b, y₂ = c, y₃ = d are all different, a → b, a → c, b → d, c → d. <span class="yes">Diamond found.</span><br>At 1: the formula needs two different successors, but 1 has only one (2). <span class="no">No diamond.</span> Same modal formulas, different first-order ones.';e.target.textContent='Clear'}
+    else{drawB($('#foL'),BL);drawB($('#foR'),BR);$('#foOut').textContent='';e.target.textContent='Look for a diamond at 1 and at a'}};
+});
+
+/* ================= trees (L32) ================= */
+safe('trees',()=>{
+  const svg=$('#trSvg'),Yd=k=>38+k*56;
+  const LB=[70,130,190,250],RB=[420,480,540,600],INF=690;
+  let k=0,stuck=false;
+  function draw(){
+    const n=+$('#trN').value,d=+$('#trD').value;$('#trDv').textContent=d;
+    let h=`<rect x="10" y="10" width="740" height="${Yd(d)+28-10}" rx="14" fill="color-mix(in srgb,var(--blue) 9%,transparent)"/>`;
+    const node=(x,y,cls,lab)=>`<g class="node ${cls}" transform="translate(${x},${y})"><circle r="12"/></g>`+(lab?`<text x="${x}" y="${y-20}" text-anchor="middle" font-size="14" font-weight="700">${lab}</text>`:'');
+    const ln=(x1,y1,x2,y2,c)=>{const L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L;return`<line x1="${x1+ux*12}" y1="${y1+uy*12}" x2="${x2-ux*14}" y2="${y2-uy*14}" class="edge ${c||''}" stroke-width="2" marker-end="url(#trM${c==='gold'?'g':''})"/>`};
+    h+=`<defs><marker id="trM" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-ink"/></marker><marker id="trMg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-gold"/></marker></defs>`;
+    const tree=(rx,xs,inf,isN)=>{
+      xs.forEach((x,bi)=>{const len=bi+1,looks=len>=d;let px=rx,py=Yd(0);for(let j=1;j<=len;j++){h+=ln(px,py,x,Yd(j),looks?'gold':'');px=x;py=Yd(j)}});
+      h+=`<text x="${xs[3]+44}" y="${Yd(2)}" style="font:700 22px Caveat,cursive;fill:var(--soft)">…</text>`;
+      if(inf){let px=rx,py=Yd(0);for(let j=1;j<=5;j++){h+=ln(px,py,INF,Yd(j),'gold');px=INF;py=Yd(j)}h+=`<text x="${INF-18}" y="${Yd(5)+6}" text-anchor="end" style="font:700 20px Caveat,cursive;fill:var(--gold)">forever</text>`}
+    };
+    tree(170,LB,false);tree(530,RB,true);
+    h+=node(170,Yd(0),k===0&&!stuck?'tok':'','w')+node(530,Yd(0),k===0?'tok':'','w′');
+    LB.forEach((x,bi)=>{for(let j=1;j<=bi+1;j++){const isTok=bi===n-1&&j===Math.min(k,n)&&k>0;h+=node(x,Yd(j),(isTok?(stuck?'bad':'tok'):''),'')}});
+    RB.forEach((x,bi)=>{for(let j=1;j<=bi+1;j++)h+=node(x,Yd(j),'','')});
+    for(let j=1;j<=5;j++)h+=node(INF,Yd(j),j===k?'tok':'',j===1?'v′₀':'');
+    h+=`<text x="170" y="332" text-anchor="middle" style="font:700 20px Caveat,cursive;fill:var(--soft)">M: branches 1, 2, 3, 4, …</text><text x="530" y="332" text-anchor="middle" style="font:700 20px Caveat,cursive;fill:var(--soft)">N: same + infinite branch</text>`;
+    svg.innerHTML=h;
+    $('#trDOut').innerHTML=`Gold branches have length ≥ ${d}: within ${d} steps they look exactly like the infinite branch, so any formula of depth ${d} true via v′₀ is also true via one of them. Every formula has some finite depth, so <span class="m">w ↭ w′</span>.`;
+  }
+  function step(){
+    const n=+$('#trN').value;if(stuck)return;
+    if(k<n){k++;draw();$('#trOut').innerHTML=k===1?`w′ → v′₀. Back needs a successor of w related to v′₀: the duplicator picks the branch of length ${n}.`:`Spoiler steps down the infinite branch. The duplicator must follow the same finite branch (only one successor each time). Depth ${k} of ${n}.`}
+    else{stuck=true;k++;draw();$('#trOut').innerHTML=`<span class="no">Stuck.</span> The infinite branch has another step, but the branch of length ${n} has ended: a dead end cannot be related to a point with a successor. Whichever n is chosen, this happens. No bisimulation.`}
+  }
+  $('#trStep').onclick=step;
+  const reset=()=>{k=0;stuck=false;draw();$('#trOut').textContent='Both tokens at the roots. Press the button.'};
+  $('#trReset').onclick=reset;$('#trN').onchange=reset;$('#trD').oninput=draw;reset();
+});
+
+/* ================= Hennessy-Milner picture ================= */
+safe('hm',()=>{
+  const svg=$('#hmSvg');
+  function draw(i){
+    const nodes=[{id:'w',x:70,y:70,label:'w'},{id:'u',x:70,y:200,label:'u',cls:i>=4?'hl':''},{id:'w2',x:250,y:70,label:'w′'},
+      {id:'a',x:180,y:200,label:'w′₁',cls:i>=5?'bad':''},{id:'b',x:260,y:200,label:'w′₂',cls:i>=5?'bad':''},{id:'c',x:340,y:200,label:'w′₃',cls:i>=5?'bad':''}];
+    const E=[{a:'w',b:'u'},{a:'w2',b:'a'},{a:'w2',b:'b'},{a:'w2',b:'c'}];
+    let over=`<text x="160" y="76" text-anchor="middle" style="font:700 22px Caveat,cursive;fill:var(--blue)">↭</text>`;
+    if(i>=2)over+=`<rect x="118" y="160" width="262" height="80" rx="14" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="6 5"/><text x="126" y="184" style="font:700 19px Caveat,cursive;fill:var(--blue)">S′</text>`;
+    if(i>=3)over+=['ψ₁','ψ₂','ψ₃'].map((s,j)=>`<text x="${180+80*j}" y="${i>=5?256:252}" text-anchor="middle" style="font:15px var(--math);fill:var(--red)">${i>=5?'⊨ ψ'+'₁₂₃'[j]+'?':'⊭ '+s}</text>`).join('')+`<text x="70" y="252" text-anchor="middle" style="font:15px var(--math);fill:var(--ink)">⊨ ψ₁∧ψ₂∧ψ₃</text>`;
+    if(i>=4)over+=`<text x="70" y="38" text-anchor="middle" style="font:15px var(--math)">◇(ψ₁∧ψ₂∧ψ₃)</text><text x="250" y="38" text-anchor="middle" style="font:15px var(--math)">◇(ψ₁∧ψ₂∧ψ₃)</text>`;
+    drawGraph(svg,{nodes,edges:E},{over,r:24,cx:220,cy:130});
+  }
+  stepper($('#hmSteps'),$('#hmBar'),draw);
+});
+
+/* ================= Z vs N temporal ================= */
+safe('zn',()=>{
+  const svg=$('#zzSvg');let on=false;
+  function draw(){
+    const X=v=>280+v*45;let h='';
+    const row=(y,from,lab)=>{h+=`<line x1="${X(from)-20}" y1="${y}" x2="${X(5)+20}" y2="${y}" stroke="var(--ink)" stroke-width="2"/><text x="20" y="${y+5}" style="font:700 20px Caveat,cursive;fill:var(--soft)">${lab}</text>`;
+      for(let v=from;v<=5;v++)h+=`<g class="node ${v===0?(on?(from<0?'hl':'bad'):'tok'):''} ${on&&from<0&&v<0?'gold':''}" transform="translate(${X(v)},${y})"><circle r="14"/><text class="nlab" y="5" style="font-size:13px">${v}</text></g>`};
+    row(50,-5,'ℤ');row(125,0,'ℕ');
+    if(on)h+=`<path d="M${X(0)-18},28 Q${X(-2.5)},6 ${X(-5)+4},30" class="edge blue fresh" pathLength="1"/>`;
+    svg.innerHTML=h;
+  }
+  $('#zzGo').onclick=()=>{on=!on;draw();$('#zzOut').innerHTML=on?'In ℤ, −1 &lt; 0, so <span class="m">0 ⊨ P⊤</span> (<span class="yes">true</span>). In ℕ nothing is below 0, so <span class="m">0 ⊭ P⊤</span> (<span class="no">false</span>). The identity is a bisimulation but not a temporal one: clause (iv) at (0, 0) needs a predecessor of 0 in ℕ, and there is none.':'ℕ is the submodel of (ℤ, &lt;) generated by 0, so the two are bisimilar for ◇. But P looks backward.'};
+  draw();
+});
+
+/* ================= cheat sheet ================= */
+safe('sheet',()=>{
+  const R=[
+  ['Relational structure','(W, R₁, …, Rₙ), each Rᵢ ⊆ W × W','a directed graph'],
+  ['Strict partial order','irreflexive + transitive','< ; no loops, no cycles, no two-way arrows'],
+  ['Linear order','SPO + trichotomy','one straight line'],
+  ['Partial order','reflexive + antisymmetric + transitive','≤ ; divides'],
+  ['R⁺, R*','smallest transitive (and reflexive) relation ⊇ R','reachable in ≥ 1 (≥ 0) steps'],
+  ['Tree','unique root, unique parents, no S⁺ loops','one way down from the root'],
+  ['LTS','(W, {Rₐ}) one relation per label','deterministic = at most one arrow per label per state'],
+  ['□ and ◇','w ⊨ ◇φ: some successor; w ⊨ □φ: every successor; □ = ¬◇¬','dead end: □ true, ◇ false'],
+  ['Similarity type','τ = (O, ρ), ρ gives arities','the menu of operators'],
+  ['Dual ∇','¬Δ(¬φ₁,…,¬φₙ)','n = 1 gives □'],
+  ['Temporal','F, P look forward/back; G = ¬F¬, H = ¬P¬','P uses the converse of R'],
+  ['PDL','⟨π⟩ per program; ∪ ; * (regular), ∩, φ?','⟨φ?⟩ψ = φ ∧ ψ'],
+  ['Substitution','σ: Φ → Form, applied to every letter at once','shape matters, names do not'],
+  ['τ-frame / model','(n+1)-ary R_Δ per n-ary Δ; V: Φ → 2^W','extra slot for where you stand'],
+  ['Δ truth','some tuple R_Δ w v₁…vₙ with vᵢ ⊨ φᵢ','∇: every tuple has some vᵢ ⊨ φᵢ'],
+  ['Bidirectional / regular','R_P = R_F˘ ; R_{a;b} = R_a ∘ R_b etc.','complex relations built from basic ones'],
+  ['Validity','𝔉 ⊨ φ: every valuation, every point','one counterexample disproves it'],
+  ['Correspondence','𝔉 ⊨ ⟨a⟩p → ⟨b⟩p iff R_a ⊆ R_b; Fp → FFp iff dense','prove ← directly, → with V(p) = {u}'],
+  ['General frame','(𝔉, A), A closed under ∪, W \\ ·, m_R','fewer valuations, more valid formulas'],
+  ['McKinsey','□◇p → ◇□p valid on (ℕ,<,finite+cofinite), not on (ℕ,<)','evens is not admissible'],
+  ['Modal equivalence','same τ-theory {φ | w ⊨ φ}','no formula separates them'],
+  ['Disjoint union','⋃W, ⋃R, ⋃V of disjoint models','side by side, no new arrows'],
+  ['Generated submodel','submodel closed under successors','keep everything you can reach'],
+  ['Homomorphism','letters and arrows copied forward','does not preserve truth'],
+  ['Strong / embedding / isomorphism','iff versions; + injective; + bijective','isomorphism: perfect renaming'],
+  ['Bounded morphism','atoms iff + forth + back','w ↭ f(w); can collapse points'],
+  ['Bisimulation','relation with atoms + forth + back','w ⇄ w′ ⇒ w ↭ w′'],
+  ['Image-finite','finitely many successors everywhere','needed for the finite conjunction'],
+  ['Hennessy–Milner','image-finite: w ⇄ w′ iff w ↭ w′','Z = ↭ is a bisimulation'],
+  ['Temporal bisimulation','+ clauses for predecessors','ℤ vs ℕ differ on P⊤'],
+  ['Largest bisimulation','union of all bisimulations','w ⇄ w′ iff it contains (w, w′)']];
+  const fx=t=>esc(t).replace(/R_\{([^}]*)\}/g,'R<sub>$1</sub>').replace(/R_([ΔPFab])/g,'R<sub>$1</sub>').replace(/m_R/g,'m<sub>R</sub>').replace(/2\^W/g,'2<sup>W</sup>').replace(/⇄/g,'<span class="bis">↔</span>');
+  $('#sheetBody').innerHTML=R.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td class="m" style="white-space:normal">${fx(r[1])}</td><td>${fx(r[2])}</td></tr>`).join('');
+});
+}
+</script>
+</body>
+</html>
